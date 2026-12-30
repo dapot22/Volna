@@ -1,0 +1,17 @@
+name: Volna
+version: 2.0.0
+main: volna.Volna
+api-version: '1.21'
+depend: [SimpleVoiceRadio, PlasmoVoice]
+commands:
+  volna:
+    description: Личная ссылка на радио
+    usage: /volna [status|skip|clear|scan]
+
+
+
+
+
+
+
+

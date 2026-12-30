@@ -1,0 +1,10 @@
+# Для внешнего доступа укажите адрес HTTPS-прокси
+bind: '127.0.0.1'
+port: 8080
+public-url: 'http://127.0.0.1:8080'
+frequency: 2
+per-player: 2
+session-minutes: 30
+
+library-path: 'plugins/SimpleVoiceRadio/audio'
+scan-seconds: 30

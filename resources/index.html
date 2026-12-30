@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Волна • Радио сервера</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101317;color:#f5f5ee;font:16px system-ui}main{max-width:1080px;padding:24px;margin:auto}header,.row,form,nav,.line{display:flex;align-items:center;gap:12px}header,.line{justify-content:space-between}header{margin-bottom:28px}strong{font-size:26px;letter-spacing:-1px}strong i{color:#caff6c}small,#user{color:#a5adb7}article{background:#ccff72;color:#142214;border-radius:22px;padding:30px;position:relative;overflow:hidden}article>*{position:relative}#wave{position:absolute;inset:0 0 0 56%;display:flex;align-items:center;gap:5px;transform:rotate(-12deg);opacity:.2}i{display:inline-block}#wave i{background:#132505;width:8px;border-radius:8px}h1{font-size:clamp(28px,5vw,56px);letter-spacing:-.05em;margin:28px 0 6px;line-height:1.04}#sub{margin-bottom:18px}#freq,#time{font: bold 14px monospace}section{display:grid;grid-template-columns:1.6fr 1fr;gap:36px}section>*{min-width:0}h2{font-size:20px;margin-top:30px}button,input{font:inherit;border:0;border-radius:11px;padding:11px 15px;color:inherit;background:#262c34}button{cursor:pointer;font-size:14px;font-weight:600}button:hover,button.active{background:#ccff72;color:#142214}button:disabled{opacity:.55;cursor:default;background:#262c34;color:#fff}input{flex:1;min-width:0}form{margin:16px 0}nav{gap:6px;flex-wrap:wrap}.row{padding:15px 0;border-bottom:1px solid #2a3036}.row div{flex:1;min-width:0}b,small{display:block;overflow-wrap:anywhere}small{margin-top:4px}#msg{color:#ffd39d}aside{padding:0 18px 24px;background:#191e24;border-radius:18px;margin-top:24px;align-self:start}aside h2{margin-top:20px}em{color:#ccff72;font:16px monospace}h1{overflow-wrap:anywhere}[hidden]{display:none!important}@media(max-width:720px){section{display:flex;flex-direction:column;gap:0}aside{width:100%;order:-1}main{padding:15px}article{padding:22px}.row button{padding:9px}#queue{max-height:215px;overflow:auto}}
+#desk{background:#1b222a;padding:20px;border-radius:18px;margin:12px 0}#desk h2{margin:0 0 12px}#desk nav{margin:12px 0}#desk input{width:100%}#desk summary{cursor:pointer;padding:10px 0;color:#ccff72}.tools{display:flex;flex-wrap:wrap;gap:5px;justify-content:end;max-width:48%}.tools button{padding:7px 10px;font-size:13px}#preview{line-height:1.6}#mode{color:#ccff72}
+
+body{background:radial-gradient(ellipse at 70% 0,#223858,transparent 65%),#0a1422;color:#fff4db;min-height:100vh;font:15px/1.45 "Segoe UI",sans-serif}
+main{max-width:1120px;position:relative;padding-top:20px}
+header{margin-bottom:18px;gap:14px}strong{font:900 30px monospace;letter-spacing:1px;text-transform:uppercase;margin-right:auto;text-shadow:0 3px #8f4635}strong i,em,#desk summary,#mode{color:#ffcb77}
+small,#user,#sub{color:#bed1df}#user{font:bold 14px monospace}
+article{border:4px solid #060f19;outline:2px solid #48627b;border-radius:4px;background:#102338;padding:32px;min-height:252px;box-shadow:0 6px #050f1b}
+#scene{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
+article:after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,#0c192bee,#0c192bb0 38%,transparent 69%)}
+article>*:not(canvas){z-index:1;max-width:55%}
+article .line{justify-content:flex-start;gap:20px;flex-wrap:wrap}
+#status,#freq,#time,#mode{font:bold 14px monospace;letter-spacing:1px;color:#ffd288}
+#status{color:#85e7df}h1{font:900 clamp(28px,4vw,47px)/1.08 monospace;letter-spacing:-.06em;color:#fff3d8;text-shadow:0 4px #693628;margin:26px 0 12px}
+#time{min-height:16px}#sub{font-size:16px}
+#desk,aside,section>div{border:2px solid #354c62;box-shadow:0 4px #050e19,inset 0 2px #ffffff08;background:#122235f7;border-radius:4px;padding:20px;margin:0}
+#desk{margin:22px 0;border-top:4px solid #c47b45;background:linear-gradient(110deg,#252c39,#152438)}
+#desk h2,#mode{display:inline-block;margin:0 18px 0 0}
+#desk summary{font-weight:bold}#desk details{border-top:1px solid #405063}
+section{gap:20px;margin-top:22px;align-items:start}
+h2,aside h2{font:bold 21px monospace;margin:0 0 16px}
+button,input{border-radius:3px;padding:10px 14px;background:#2c435a;border:1px solid #52687b;box-shadow:inset 0 2px #ffffff14,0 3px #081425;color:#f5f7fb}
+button{font-weight:650}button:hover,button.active,#find button{color:#361d15;background:#ffca75;border-color:#ffe0a2;box-shadow:inset 0 -3px #c78444,0 3px #100f17}
+button:active{transform:translateY(2px)}input{background:#091828;box-shadow:inset 0 3px #081322}input::placeholder{color:#99aebe}
+nav,.tools{gap:9px}#desk nav{margin:14px 0 18px}#msg:empty{display:none}#results,#queue{color:#bbcddd}.row{border-color:#374659}.row b{color:white}
+#snow{position:fixed;inset:0;pointer-events:none;width:100%;height:100%;z-index:4}
+#flakes{font:14px monospace;padding:7px 10px}
+@media(max-width:720px){main{padding:14px}header{gap:8px;flex-wrap:wrap}strong{font-size:21px}#user{font-size:12px}article{padding:16px 16px 155px}article>*:not(canvas){max-width:100%}article:after{background:linear-gradient(#0b172bfa 5%,#0b172bbf 44%,transparent 68%)}#scene{height:185px;top:auto}h1{margin-top:15px}#sub{font-size:14px}section>*{width:100%}#desk,aside,section>div{padding:14px}#desk nav button{flex:auto}#desk h2{margin-bottom:8px}#mode{font-size:12px}}
+</style><canvas id="snow" aria-hidden="true"></canvas>
+<main><header><strong><i>▂▅▇▃</i> Волна</strong><button id="flakes"></button><span id="user">Радио сервера</span></header>
+<article><canvas id="scene" aria-hidden="true"></canvas><div class="line"><b id="status">РАДИО СЕРВЕРА</b><span id="freq"></span></div>
+<h1 id="title">Настройся на волну</h1><div id="sub">Введи /volna в Minecraft и открой личную ссылку.</div><div id="time"></div></article>
+<p id="msg" role="status"></p>
+<div id="desk" hidden>
+<h2>Пульт оператора</h2><b id="mode"></b><button id="logs">Логи</button>
+<div id="diagnostics" hidden>
+<nav><button id="reloadLog">Обновить</button><button id="copyLog">Скопировать</button><button id="saveLog">Скачать TXT</button></nav>
+<textarea readonly id="report" aria-label="Диагностика радио" style="width:100%;height:230px;color:#d4edea;background:#081726;padding:12px;box-sizing:border-box"></textarea>
+<small role="status" id="logNote"></small>
+</div>
+<nav><button data-c="skip">Пропустить</button><button id="hold"></button><button id="allow"></button><button data-c="clear">Очистить очередь</button></nav>
+<details open><summary>Фоновая музыка</summary>
+<small>Сначала звучат заказы. Подборка начнётся, когда очередь опустеет.</small>
+<nav><button data-c="fm">▶ Эфир Volna FM</button><button data-c="mix">Всё с Volna FM</button><button data-c="winter">❄ Новогодний микс</button><button data-c="off">Только заказы</button></nav>
+<nav><button data-c="holiday">▶ Моя музыка по кругу</button></nav>
+<small id="preview"></small></details><details open><summary>Пакетный конвертер WAV</summary>
+<small>Выбери MP3, OGG Vorbis или WAV. До 100 МиБ на запись. Не закрывай вкладку до окончания передачи. Конвертация продолжится на сервере.</small>
+<input id="batch" type="file" multiple accept=".wav,.mp3,.ogg" style="margin-top:12px">
+<nav><button id="submitBatch">Загрузить и конвертировать</button><button id="cancelBatch" hidden>Остановить после файла</button></nav>
+<progress id="progress" hidden style="width:100%"></progress><small id="transfer"></small><small id="conversion"></small><pre id="errors" style="white-space:pre-wrap;overflow-wrap:anywhere;max-height:140px;overflow:auto"></pre></details>
+
+<details><summary>Свой плейлист</summary><small>Добавляй треки кнопкой «+ В список». Черновик хранится в этой вкладке.</small><ol id="draft"></ol><nav><button id="start">Запустить по порядку</button><button id="reset">Сбросить список</button></nav></details></div>
+<section hidden id="panel"><div><h2>Заказать трек</h2><p id="library"></p><nav><button id="fm">Volna FM</button><button id="local" class="active">Медиатека</button></nav>
+<form id="find"><input type="search" aria-label="Поиск" id="query" placeholder="Трек или исполнитель" maxlength="100"><button>Найти</button></form>
+<div id="results"></div></div><aside><div class="line"><h2>Очередь</h2><em id="count"></em></div><div id="queue"></div></aside></section></main>
+<script>
+const $=id=>document.getElementById(id);
+function paint(){
+ const c=$('scene'),g=c.getContext('2d'),w=c.width=Math.round(88*c.clientWidth/c.clientHeight);c.height=88;
+ let seed=80;const rand=()=>((seed=seed*16807%2147483647)/2147483647);
+ function box(x,y,a,b,color){g.fillStyle=color;g.fillRect(Math.floor(x),Math.floor(y),a,b)}
+ const sky=g.createLinearGradient(0,0,0,84);sky.addColorStop(0,'#142d54');sky.addColorStop(.7,'#6fadd2');sky.addColorStop(1,'#edad94');box(0,0,w,88,sky);
+ for(let i=0;i<w*.5;i++)box(rand()*w,rand()*52,1,1,'#d7f0ff');
+ let x=w-(w<240?77:99);
+ for(let i=-9;i<=9;i++){let r=Math.round(Math.sqrt(86-i*i));box(x-24-r,20+i,2*r,1,'#fff2c4')}
+ function pine(cx,y,h,ink,snow){
+ for(let j=0;j<3;j++){
+ let top=y-h+Math.floor(j*h*.22),size=Math.floor(h*(.32+j*.065));
+ for(let k=0;k<size;k+=2){let r=Math.floor(k*.52);box(cx-r,top+k,2*r+1,3,k<size*.68?snow:ink)}
+ }}
+ for(let j=0;j<2;j++)for(let i=0;i<w;i+=7+j*6)pine(i,72+j*8,15+Math.floor(rand()*32),j?'#193653':'#315577',j?'#8ebfdf':'#6592b8');
+ box(0,73,w,15,'#96b9df');box(0,73,w,5,'#e1f3ff');pine(w-6,77,69,'#10273c','#c7e9f8');
+ box(x-6,77,76,4,'#688cb2');
+ g.translate(x,29);
+ const r=(a,b,d,e,f)=>box(a,b,d,e,f);
+ for(let i=0;i<24;i++)r(51+Math.floor(i*.45),-i,2,2,'#d2dbe1');
+ r(60,-24,5,4,'#ffb25f');r(12,-7,34,8,'#251824');r(16,-4,26,6,'#4e5460');
+ r(-2,-2,67,51,'#231721');r(0,0,63,46,'#813e2a');r(0,0,63,3,'#ecad69');
+ for(let i=1;i<8;i++){r(0,i*5,63,1,'#5d3024');r(rand()*40,i*5+2,16,1,'#a95934')}
+ r(3,5,57,37,'#d98645');r(5,7,53,33,'#321d22');r(7,9,27,29,'#67352b');
+ for(let i=0;i<9;i++)for(let j=0;j<9;j++)r(8+i*3,10+j*3,2,2,(i+j)%2?'#b97446':'#271823');
+ r(36,9,20,12,'#8e4b2b');r(37,10,18,9,'#ffb854');r(38,11,16,3,'#ffe19b');
+ for(let i=0;i<8;i++)r(38+2*i,16,1,i%2?2:3,'#7f482b');r(47,10,1,9,'#df4432');
+ for(let i of [37,48]){r(i,26,8,7,'#95522d');r(i+1,25,6,7,'#ffd18a');r(i+3,25,2,4,'#603524')}
+ r(37,36,4,2,'#7af5ce');r(43,36,12,2,'#87513b');
+ r(-1,-2,65,4,'#d2eaff');r(2,-4,18,3,'#fff');r(32,-3,26,3,'#fff');r(6,1,5,3,'#d2eaff');r(52,1,8,3,'#d2eaff');
+ for(let i=0;i<10;i++){let y=-4+Math.floor(6*Math.sin(i*.35));r(i*6+3,y,6,1,'#263947');r(i*6+4,y+1,3,3,['#ff665e','#ffd764','#4fe5d4'][i%3])}
+}
+paint();new ResizeObserver(paint).observe($('scene'));
+const snow=$('snow'),ctx=snow.getContext('2d'),dots=Array.from({length:115},()=>[Math.random(),Math.random(),1+Math.random()*3]);
+let falling=localStorage.flakes?localStorage.flakes==='yes':!matchMedia('(prefers-reduced-motion: reduce)').matches,frame;
+function animate(t){
+ if(snow.width!==innerWidth||snow.height!==innerHeight){snow.width=innerWidth;snow.height=innerHeight}
+ ctx.clearRect(0,0,snow.width,snow.height);
+ for(const [x,y,z] of dots){ctx.fillStyle='rgba(232,248,255,'+z*.16+')';ctx.fillRect(x*innerWidth+12*Math.sin(t*.00065+x*60),((y*innerHeight+t*.012*z)%innerHeight),z,z)}
+ frame=requestAnimationFrame(animate)
+}
+function updateSnow(){cancelAnimationFrame(frame);snow.hidden=!falling;$('flakes').textContent=falling?'❄ Снег вкл':'❄ Снег выкл';if(falling)frame=requestAnimationFrame(animate)}
+$('flakes').onclick=()=>{falling=!falling;localStorage.flakes=falling?'yes':'no';updateSnow()};updateSnow();
+if(location.hash){sessionStorage.volna=location.hash.slice(1);history.replaceState(null,'','/')}
+let key=sessionStorage.volna, fm=false, ready=false, serial=0;
+async function api(path,body){
+ const r=await fetch('/'+path,{method:body===undefined?'GET':'POST',headers:{'X-Session':key},body});
+ const data=await r.json();if(r.status===401){key='';$('desk').hidden=true;$('panel').hidden=true;$('title').textContent='Ссылка истекла';$('sub').textContent='Открой новую ссылку через /volna'}
+ if(!r.ok)throw Error(data);return data
+}
+function showError(e){$('msg').textContent=e.message}
+function element(tag,value){let el=document.createElement(tag);el.textContent=value;return el}
+let admin=false, draft=[],allowed=true;
+async function control(cmd,arg=''){
+ if(cmd==='clear'&&!confirm('Удалить все ожидающие заказы?'))return;
+ $('msg').textContent='Выполняется…';
+ try{let answer=await api('admin/'+cmd,arg);$('msg').textContent=answer||'Готово';await refresh()}catch(e){showError(e)}
+}
+document.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>control(b.dataset.c));
+let cancelled=false,libraryCount=-1;
+$('cancelBatch').onclick=()=>cancelled=true;
+$('submitBatch').onclick=async()=>{
+ const files=Array.from($('batch').files);if(!files.length){$('transfer').textContent='Выбери файлы';return}
+ cancelled=false;$('batch').disabled=$('submitBatch').disabled=true;$('cancelBatch').hidden=false;
+ const progress=$('progress');progress.hidden=false;progress.max=files.length;progress.value=0;
+ let ok=0,bad=0;$('errors').textContent='';
+ try{for(const f of files){
+  if(cancelled)break;
+  $('transfer').textContent='Передача '+(ok+bad+1)+' из '+files.length+' • '+f.name;
+  try{
+   if(f.size>104857600)throw Error('Больше 100 МиБ');
+   await api('import/'+encodeURIComponent(f.name),f);ok++
+  }catch(e){bad++;$('errors').textContent+=f.name+' — '+e.message+'\n';if(!key)break}
+  progress.value=ok+bad;
+ }}finally{
+  $('transfer').textContent='Принято: '+ok+' • ошибок передачи: '+bad+' • не отправлено: '+(files.length-ok-bad);
+  $('batch').disabled=$('submitBatch').disabled=false;$('cancelBatch').hidden=true
+ }
+};
+async function loadReport(){
+ $('logNote').textContent='Получаем отчёт…';
+ try{
+  $('report').value=await api('logs');
+  $('report').scrollTop=$('report').scrollHeight;
+  $('logNote').textContent='После повторной попытки запуска нажми «Обновить».';
+ }catch(e){$('report').value='';$('logNote').textContent=e.message}
+}
+$('logs').onclick=()=>{let panel=$('diagnostics');panel.hidden=!panel.hidden;if(!panel.hidden)loadReport()};
+$('reloadLog').onclick=loadReport;
+$('copyLog').onclick=async()=>{
+ const box=$('report');if(!box.value)return;
+ try{await navigator.clipboard.writeText(box.value)}
+ catch{box.focus();box.select();if(!document.execCommand('copy')){$('logNote').textContent='Нажми Ctrl+C или скачай TXT';return}}
+ $('logNote').textContent='Отчёт скопирован'
+};
+$('saveLog').onclick=()=>{
+ if(!$('report').value)return;
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\uFEFF',$('report').value],{type:'text/plain;charset=utf-8'}));a.download='Volna-log.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)
+};
+function draw(){
+ $('draft').replaceChildren(...draft.map((s,i)=>{let li=element('li',s.artist+' — '+s.title+' '),b=element('button','Убрать');b.onclick=()=>{draft.splice(i,1);draw()};li.append(b);return li}));
+}
+$('start').onclick=()=>draft.length?control('list',draft.map(s=>s.id).join(',')):$('msg').textContent='Добавьте треки в список';
+$('reset').onclick=()=>{draft=[];draw()};
+function row(s,by,index){
+ const r=element('div',''),info=element('div','');r.className='row';
+ if(by)r.append(element('em',String(index+1).padStart(2,'0')));
+ info.append(element('b',s.title),element('small',s.artist+(by?' • '+by:'')));r.append(info);
+ const tools=element('span','');tools.className='tools';
+ function btn(label,fn){let button=element('button',label);button.onclick=fn;tools.append(button)}
+ if(admin&&by)btn('Убрать',()=>control('remove',s.id));
+ if(!by){let b=element('button',allowed?'Заказать':'Заказы закрыты');b.disabled=!allowed;
+ b.onclick=async()=>{b.disabled=true;try{await api('order',s.id);$('msg').textContent='В очереди • '+s.title;await refresh()}catch(e){showError(e)}finally{b.disabled=!allowed}};tools.append(b)}
+ if(admin&&s.available){btn("Сейчас",()=>control("play",s.id));btn("Далее",()=>control("next",s.id));if(!by)btn("+ В список",()=>{if(draft.length<1000){draft.push(s);draw();$("msg").textContent="В списке • "+draft.length}})}r.append(tools);
+ return r
+}
+async function find(){
+ const id=++serial,q=$('query').value.trim();$('msg').textContent='';
+ $('results').textContent='Ищем…';
+ try{let songs=await api(fm?'fm':'local',q);if(id!==serial)return;
+ $('results').replaceChildren(...songs.map(s=>row(s)));
+ if(!songs.length)$('results').textContent=q?'Нет доступных записей по запросу.':'В медиатеке пока нет записей.'}
+ catch(e){if(id===serial){$('results').textContent='';showError(e)}}
+}
+$('find').onsubmit=e=>{e.preventDefault();find()};
+for(let tab of ['fm','local'])$(tab).onclick=()=>{fm=tab==='fm';$('fm').classList.toggle('active',fm);$('local').classList.toggle('active',!fm);find()};
+async function refresh(){
+ if(!key)return;
+ let s=await api('state'),n=s.now;
+ $("library").textContent="Записей в медиатеке: "+s.librarySize+" • Поиск показывает только доступные треки.";
+ if(admin!==s.admin||allowed!==s.requests)ready=false;
+ admin=s.admin;if(!admin){$("report").value="";$("diagnostics").hidden=true;}allowed=s.requests;$('desk').hidden=!admin;
+ $('conversion').textContent=s.conversion||'';if(libraryCount!==s.librarySize){libraryCount=s.librarySize;ready=false;}
+ $('mode').textContent=s.mode;
+ $('hold').textContent=s.hold?'Продолжить':'Стоп';$('hold').onclick=()=>control(s.hold?'resume':'stop');
+ $('allow').textContent=allowed?'Закрыть заказы':'Открыть заказы';$('allow').onclick=()=>control(allowed?'close':'open');
+ $('preview').textContent=s.upcoming?.length?'Далее в подборке • '+s.upcoming.map(t=>t.title).join(' → '):'';
+ $('panel').hidden=false;$('user').textContent=s.name;$('freq').textContent='ЧАСТОТА '+s.frequency;
+ $('status').textContent=n?'● В ЭФИРЕ':'○ ПАУЗА';$('title').textContent=n?n.song.title:s.hold?'Эфир остановлен':'Эфир свободен';
+ $('sub').textContent=n?n.song.artist+' • Заказал '+n.by:s.notice||'Выбери трек и включи приёмник в Minecraft.';
+ $('time').textContent=n?Math.floor(s.seconds/60)+':'+String(s.seconds%60).padStart(2,'0'):'';
+ $('count').textContent=s.queue.length;$('queue').replaceChildren(...s.queue.map((o,i)=>row(o.song,o.by,i)));
+ if(!s.queue.length)$('queue').append(element('small','Пока нет заказов'));
+ if(!ready){ready=true;await find()}
+}
+async function poll(){try{await refresh()}catch(e){showError(e)}if(key)setTimeout(poll,3000)}poll()
+</script></html>
+

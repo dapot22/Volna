@@ -1,0 +1,65 @@
+# Volna 2.0.0 • Волна
+
+**[Download the plugin / Скачать плагин](https://github.com/dapot22/Volna/raw/refs/heads/main/dist/Volna-2.0.0.jar)** · [Русская инструкция](README.ru.md) · [Default configuration](resources/config.yml)
+
+Volna is a server-side radio add-on for Purpur 26.3. Players request tracks from a shared library in a browser and hear them near a Simple Voice Radio receiver in Minecraft. The web interface is in Russian.
+
+## Requirements
+
+| Where | Install | Purpose |
+| --- | --- | --- |
+| Server | [Purpur 26.3](https://purpurmc.org/) and Java 25 | Runtime |
+| Server | [PacketEvents](https://modrinth.com/plugin/packetevents), Spigot build for 26.3 | Required by Simple Voice Radio |
+| Server | [Plasmo Voice](https://modrinth.com/plugin/plasmo-voice), Paper build for 26.3 | Voice transport |
+| Server | [Simple Voice Radio 0.0.9](https://modrinth.com/plugin/simple-voice-radio/version/0.0.9) | Radio blocks, broadcast API and bundled MP3/Vorbis decoders |
+| Player | [Plasmo Voice](https://modrinth.com/plugin/plasmo-voice) client mod for the player's loader and game version | In-game audio |
+
+Use Simple Voice Radio **0.0.9**. The converter uses internal decoder classes from that release. Volna runs its own web server and requires no FFmpeg, database, external music account or separate VPS.
+
+## Install and test
+
+1. Stop the server. Place the three server dependencies and **one** Volna JAR in the server's plugins directory. Keep an existing Volna data folder when upgrading.
+2. Start the server once. Edit [plugins/Volna/config.yml](resources/config.yml), then restart. The default site at http://127.0.0.1:8080 is local to the server.
+3. For Pterodactyl, allocate a separate TCP port. For example, with port 25560 and an HTTPS proxy forwarding to that allocation, set the following values. Replace the sample domain with your actual site address.
+
+```yaml
+bind: '0.0.0.0'
+port: 25560
+public-url: 'https://radio.example.org'
+frequency: 2
+```
+
+Keep the other settings. Use a dedicated hostname with no path prefix. For a trusted private network, a direct URL can include the port, e.g. http://192.168.1.10:25560. Use HTTPS for public access, restrict direct access to the backend and allow 105 MiB request bodies on the proxy. The web port is independent of the Minecraft and voice ports.
+
+4. Verify Plasmo Voice works. Place a radio in **Output** mode on frequency **2** and stand near it.
+5. Run `/volna` in game and open the private chat link. Select **Volna FM**, then **Заказать** (request). Three original instrumental tracks are bundled for a first test. The browser controls playback. Audio comes through the receiver.
+
+## Library and playback
+
+Operators who are online can select multiple tracks under **Пакетный конвертер WAV** and click **Загрузить и конвертировать**. Keep the tab open during transfer. Each web upload is limited to 100 MiB. Existing names are preserved. For large collections, copy files or unpack an archive directly into `plugins/Volna/audio/`. Use audio you have permission to broadcast.
+
+- MP3, OGG Vorbis and compatible WAV files are scanned up to ten levels deep. Use `Artist - Title.mp3`. The optional second folder defaults to `plugins/SimpleVoiceRadio/audio`. Set `library-path: ''` to disable it.
+- A background worker converts one file at a time to 48 kHz mono 16-bit PCM WAV. Ready tracks become available automatically. The cache in `plugins/Volna/wav-cache/` survives restarts. Allow about 5.76 MB per minute plus originals, with a 512 MiB limit per converted file. To rebuild the cache, stop the server and clear only that folder. Keep the originals.
+- Requests play before the background selection. **Моя музыка по кругу** shuffles your library without the bundled tracks. **Новогодний микс** selects seasonal titles by keywords. **Сейчас** interrupts the current Volna track. **Далее** moves a track to the front. **Стоп** ends the track and holds the queue. **Продолжить** starts the next track.
+- The default is two pending requests per player, 100 total, 30-minute private sessions and a 30-second scan interval. A new link invalidates the previous one. Sessions and queue are held in memory. Keep the link private.
+
+## Commands and diagnostics
+
+| Command | Access | Action |
+| --- | --- | --- |
+| `/volna` | Player | Issue a personal site link |
+| `/volna status` | OP or console | Show web address and converter status |
+| `/volna scan` | OP or console | Rescan and retry failed conversions |
+| `/volna skip` | OP or console | Skip the current Volna track |
+| `/volna clear` | OP or console | Clear pending requests |
+
+The operator panel requires an online player with OP. Open **Логи → Обновить → Скачать TXT** for diagnostics. If the site is unreachable, check the bind address, public URL and port allocation. For silence, check the receiver mode, frequency, voice connection and whether another broadcast is active.
+
+## Build and verification
+
+On Windows with JDK 25 on PATH, run `.\build.ps1` in PowerShell from the repository root. The script downloads the pinned build dependencies, verifies SHA-256 checksums, builds the JAR and runs Smoke.java. BatchTest.java is an additional integration test for local audio samples. The published binary is in [dist](dist/).
+
+SHA-256 of the published JAR
+```
+A080C19987299ED834D6273E68BE92075FF9265681B225298C5DAC1A4E719759
+```
