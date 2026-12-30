@@ -19,17 +19,17 @@ Use Simple Voice Radio **0.0.9**. The converter uses internal decoder classes fr
 ## Install and test
 
 1. Stop the server. Place the three server dependencies and **one** Volna JAR in the server's plugins directory. Keep an existing Volna data folder when upgrading.
-2. Start the server once. Edit [plugins/Volna/config.yml](resources/config.yml), then restart. The default site at http://127.0.0.1:8080 is local to the server.
-3. For Pterodactyl, allocate a separate TCP port. For example, with port 25560 and an HTTPS proxy forwarding to that allocation, set the following values. Replace the sample domain with your actual site address.
+2. Start the server once. Edit [plugins/Volna/config.yml](resources/config.yml), then restart. The default site at http://127.0.0.1:25562 is local to the server.
+3. For Pterodactyl, allocate a separate TCP port. For example, with port 25562 and an HTTPS proxy forwarding to that allocation, set the following values. Replace the sample domain with your actual site address.
 
 ```yaml
 bind: '0.0.0.0'
-port: 25560
+port: 25562
 public-url: 'https://radio.example.org'
 frequency: 2
 ```
 
-Keep the other settings. Use a dedicated hostname with no path prefix. For a trusted private network, a direct URL can include the port, e.g. http://192.168.1.10:25560. Use HTTPS for public access, restrict direct access to the backend and allow 105 MiB request bodies on the proxy. The web port is independent of the Minecraft and voice ports.
+Keep the other settings. Use a dedicated hostname with no path prefix. For a trusted private network, a direct URL can include the port, e.g. http://192.168.1.10:25562. Use HTTPS for public access, restrict direct access to the backend and allow 105 MiB request bodies on the proxy. The web port is independent of the Minecraft and voice ports.
 
 4. Verify Plasmo Voice works. Place a radio in **Output** mode on frequency **2** and stand near it.
 5. Run `/volna` in game and open the private chat link. Select **Volna FM**, then **Заказать** (request). Three original instrumental tracks are bundled for a first test. The browser controls playback. Audio comes through the receiver.
@@ -61,5 +61,5 @@ On Windows with JDK 25 on PATH, run `.\build.ps1` in PowerShell from the reposit
 
 SHA-256 of the published JAR
 ```
-A080C19987299ED834D6273E68BE92075FF9265681B225298C5DAC1A4E719759
+2BE68B740C2A20F2E5AB17B06B7BA6CF90DED4A606A2107E7B939E1077A2FB7E
 ```
