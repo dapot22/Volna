@@ -1,0 +1,11 @@
+/classes*/
+/tests/
+/lib/
+/batch*/
+/test*/
+/shared*/
+/Volna-*.jar
+*.log
+.env
+.idea/
+.vscode/
