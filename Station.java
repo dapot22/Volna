@@ -61,7 +61,7 @@ final class Station {
         events.addLast(java.time.Instant.now().truncatedTo(java.time.temporal.ChronoUnit.SECONDS)+"  "+message);
     }
     synchronized String report(){
-        return "Volna 2.0.0 • Java "+Runtime.version().feature()+" • время UTC\n"+
+        return "Volna 2.0.1 • Java "+Runtime.version().feature()+" • время UTC\n"+
             "Частота "+frequency+" • готово "+tracks.size()+" • "+(wav==null?"":wav.status())+"\n"+
             inventory+"\nРежим: "+mode+" • заказов "+queue.size()+" • в подборке "+program.size()+
             " • остановлено: "+(hold?"да":"нет")+" • радио занято: "+(busyLast?"да":"нет")+"\n"+
@@ -373,5 +373,3 @@ final class Station {
         }
     }
 }
-
-

@@ -1,6 +1,8 @@
-# Volna 2.0.0 • Волна
+# Volna 2.0.1 • Волна
 
-**[Download the plugin / Скачать плагин](https://github.com/dapot22/Volna/raw/refs/heads/main/dist/Volna-2.0.0.jar)** · [Русская инструкция](README.ru.md) · [Default configuration](resources/config.yml)
+**[Download the plugin / Скачать плагин](https://github.com/dapot22/Volna/raw/refs/heads/main/dist/Volna-2.0.1.jar)** · [Русская инструкция](README.ru.md) · [Default configuration](resources/config.yml)
+
+**[Pocket radio and recipe](Pocket.md)** · Operators can use `/volna pocket [player]`. Right-click to toggle. Keep it in your inventory or offhand. Built against Plasmo Voice Paper 2.2.2.
 
 Volna is a server-side radio add-on for Purpur 26.3. Players request tracks from a shared library in a browser and hear them near a Simple Voice Radio receiver in Minecraft. The web interface is in Russian.
 

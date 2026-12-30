@@ -1,6 +1,8 @@
-# Волна 2.0.0
+# Волна 2.0.1
 
-**[Скачать Volna-2.0.0.jar](https://github.com/dapot22/Volna/raw/refs/heads/main/dist/Volna-2.0.0.jar)** · [English guide](README.md) · [Пример config.yml](resources/config.yml)
+**[Скачать Volna-2.0.1.jar](https://github.com/dapot22/Volna/raw/refs/heads/main/dist/Volna-2.0.1.jar)** · [English guide](README.md) · [Пример config.yml](resources/config.yml)
+
+**[Карманное радио и крафт](Pocket.md)** · Выдача для OP — `/volna pocket [ник]`. ПКМ переключает звук. Радио работает в инвентаре и во второй руке. Для сборки использован Plasmo Voice Paper 2.2.2.
 
 «Волна» — серверный аддон для Purpur 26.3. Игроки выбирают музыку на сайте и слышат её в Minecraft возле радиоприёмников Simple Voice Radio. У всех игроков общая очередь. Оператор управляет эфиром и медиатекой на том же сайте.
 

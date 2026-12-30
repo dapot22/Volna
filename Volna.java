@@ -10,6 +10,7 @@ import java.util.*;
 
 public final class Volna extends JavaPlugin {
     Station station;
+    Pocket pocket;
     RadioApi api;
     String problem,base;
     int minutes;
@@ -46,20 +47,46 @@ public final class Volna extends JavaPlugin {
             minutes=c.getInt("session-minutes",30);
             getLogger().info("Слушаем "+endpoint.socket());
             station.listen(endpoint.socket());
+            try{
+                pocket=new Pocket(this);
+                pocket.enable();
+            }catch(Exception|LinkageError e){
+                getLogger().log(java.util.logging.Level.SEVERE,"Не удалось включить карманное радио",e);
+                closePocket();
+            }
             getServer().getScheduler().runTaskTimer(this,()->{
                 try {
                     station.drain(()->{if(station.current!=null && api.isPlayingAudio())api.stopAudio();});
-                    station.tick(api.isPlayingAudio(),file->api.playAudio(file,freq,false));
+                    boolean busy=api.isPlayingAudio();
+                    if(pocket!=null){
+                        if(!busy&&station.current!=null)pocket.audio.stop();
+                        try{pocket.update();}catch(Exception|LinkageError err){
+                            station.log("Карманное радио • "+err);closePocket();
+                        }
+                    }
+                    station.tick(busy,file->{
+                        if(!api.playAudio(file,freq,false))return false;
+                        if(pocket!=null)pocket.audio.start(file);
+                        return true;
+                    });
                 } catch(Exception e){ station.log("Эфир: "+e.getClass().getSimpleName());getLogger().warning("Ошибка эфира "+e.getMessage()); }
             },1L,4L);
             getLogger().info("Волна • "+base+" • файлов "+station.tracks.size());
         } catch(Exception e){
             problem=e instanceof BindException?"Не удалось открыть TCP-порт. Проверьте занятость порта и локальный адрес bind. "+e.getMessage():e.toString();
             getLogger().log(java.util.logging.Level.SEVERE,problem,e);
+            closePocket();
             if(station!=null){station.close();station=null;}
         }
     }
+    void closePocket(){
+        if(pocket!=null){
+            try{pocket.close();}catch(Exception|LinkageError ex){getLogger().warning(ex.toString());}
+            pocket=null;
+        }
+    }
     public void onDisable(){
+        closePocket();
         if(station!=null){
             if(station.current!=null && api.isPlayingAudio()) api.stopAudio();
             station.close();
@@ -86,9 +113,20 @@ public final class Volna extends JavaPlugin {
             sender.sendMessage("Волна • "+base+" • готово "+station.tracks.size()+" • "+station.wav.status());
             return true;
         }
+        if(args[0].equalsIgnoreCase("pocket")){
+            if(pocket==null){sender.sendMessage("Карманное радио недоступно. Проверьте Plasmo Voice.");return true;}
+            Player target=args.length==2?getServer().getPlayerExact(args[1]):args.length==1&&sender instanceof Player p?p:null;
+            if(target==null){sender.sendMessage("/volna pocket <ник онлайн>");return true;}
+            if(!target.getInventory().addItem(pocket.item()).isEmpty())sender.sendMessage("Нет места в инвентаре");
+            else{
+                target.sendMessage("§6Карманное радио включено. ПКМ в руке переключает звук.");
+                if(sender!=target)sender.sendMessage("Радио выдано "+target.getName());
+            }
+            return true;
+        }
         if(args.length!=1)return false;
         switch(args[0]){
-            case "skip" -> {if(station.current!=null){if(api.isPlayingAudio())api.stopAudio();station.current=null;}}
+            case "skip" -> {if(station.current!=null){if(api.isPlayingAudio())api.stopAudio();if(pocket!=null)pocket.audio.stop();station.current=null;}}
             case "scan" -> {station.wav.failures.clear();station.wav.dirty.set(true);sender.sendMessage("Сканирование запланировано");return true;}
             case "clear" -> station.clear();
             default -> {return false;}
@@ -97,7 +135,3 @@ public final class Volna extends JavaPlugin {
         return true;
     }
 }
-
-
-
-
