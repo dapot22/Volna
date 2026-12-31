@@ -48,6 +48,24 @@ public final class Volna extends JavaPlugin {
             minutes=c.getInt("session-minutes",30);
             getLogger().info("Слушаем "+endpoint.socket());
             station.listen(endpoint.socket());
+            Map<UUID,String> notified=new HashMap<>();
+            getServer().getScheduler().runTaskTimer(this,()->{
+                Map<UUID,String> names=new HashMap<>();
+                for(Player player:getServer().getOnlinePlayers()){
+                    UUID id=player.getUniqueId();
+                    names.put(id,player.getName());
+                    var lib=active.personal.players.get(id);
+                    if(lib==null)continue;
+                    var inbox=lib.inbox();
+                    if(inbox.isEmpty()){notified.remove(id);continue;}
+                    var latest=inbox.getLast();
+                    var previous=notified.put(id,latest.id());
+                    if(previous==null||(!previous.equals(latest.id())&&inbox.stream().anyMatch(g->g.id().equals(previous))))
+                        player.sendMessage(Component.text("♫ "+latest.name()+" хочет передать тебе «"+latest.title()+"». Входящих: "+inbox.size()+" • /volna → Моя волна"));
+                }
+                notified.keySet().retainAll(names.keySet());
+                active.personal.updateOnline(names);
+            },1L,40L);
             try{
                 pocket=new Pocket(this);
                 pocket.enable();

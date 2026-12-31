@@ -9,7 +9,7 @@ import java.util.*;
 import java.util.concurrent.*;
 import javax.sound.sampled.*;
 
-@Addon(id="volna-pocket",name="Volna Pocket",scope=AddonLoaderScope.SERVER,version="3.0.0",authors={"Volna"})
+@Addon(id="volna-pocket",name="Volna Pocket",scope=AddonLoaderScope.SERVER,version="3.1.0",authors={"Volna"})
 public final class PocketAudio implements AddonInitializer {
     @InjectPlasmoVoice private PlasmoVoiceServer voice;
     private volatile ServerSourceLine line;

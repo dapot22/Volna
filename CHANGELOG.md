@@ -1,5 +1,19 @@
 # История изменений / Changelog
 
+## 3.1.0 — Передача песен и заявки игроков
+
+[Скачать / Download Volna 3.1.0](https://github.com/dapot22/Volna/raw/refs/heads/main/dist/Volna-3.1.0.jar)
+
+- В «Моей волне» нажмите «Передать песню другу» и укажите ник. Получатель увидит уведомление в Minecraft и заявку в разделе «Песни от друзей». Отправка офлайн доступна игрокам с существующей библиотекой.
+- Заявка действует семь дней и сохраняется после перезапуска. При принятии создаётся независимая копия в пределах квоты друга. При отказе место не расходуется. Если удалить оригинал до принятия, заявка исчезнет.
+- Операторы получили отдельную вкладку «Заявки игроков» с разделами «Заявки в общий эфир» и «Все личные записи». Передача другу не публикует песню в общем эфире.
+
+### Song sharing and player submissions
+
+- In My Wave, select «Передать песню другу» and enter the recipient's name. They receive an in-game notification and a request under «Песни от друзей». Offline delivery works for existing libraries.
+- Requests survive restarts and expire after seven days. Acceptance creates an independent copy against the recipient's quota. Declining uses no space. Removing the original before acceptance cancels the request.
+- Operators now have a dedicated «Заявки игроков» tab with separate views for shared station submissions and all personal tracks. Sharing with a friend does not publish a song.
+
 ## 3.0.0 — Моя волна
 
 [Скачать / Download Volna 3.0.0](https://github.com/dapot22/Volna/raw/refs/heads/main/dist/Volna-3.0.0.jar)

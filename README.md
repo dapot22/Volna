@@ -1,6 +1,12 @@
-# Volna 3.0.0 • Волна
+# Volna 3.1.0 • Волна
 
-**[Download Volna 3.0.0](https://github.com/dapot22/Volna/raw/refs/heads/main/dist/Volna-3.0.0.jar)** · [Changelog](CHANGELOG.md) · [All builds](dist/)
+**[Download Volna 3.1.0](https://github.com/dapot22/Volna/raw/refs/heads/main/dist/Volna-3.1.0.jar)** · [Changelog](CHANGELOG.md) · [All builds](dist/)
+
+**3.1.0 — Song sharing and player submissions**
+
+- In My Wave, select «Передать песню другу» and enter the recipient's name. They receive an in-game notification and a request under «Песни от друзей». Offline delivery works for existing libraries.
+- Requests survive restarts and expire after seven days. Acceptance creates an independent copy against the recipient's quota. Declining uses no space. Removing the original before acceptance cancels the request.
+- Operators now have a dedicated «Заявки игроков» tab with separate views for shared station submissions and all personal tracks. Sharing with a friend does not publish a song.
 
 **3.0.0 — My Wave**
 
@@ -73,5 +79,5 @@ On Windows with JDK 25 on PATH, run `.\build.ps1` in PowerShell from the reposit
 
 SHA-256 of the published JAR
 ```
-235C42D3E25E2F3FFABCEBC234FACADD9CD9FAC3D41ADC6198B1968958BBCF48
+A2697D93875307747D73ED8FF715080C71A5A6B78079F59349674AF613ADF5D2
 ```

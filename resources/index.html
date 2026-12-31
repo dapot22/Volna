@@ -48,10 +48,31 @@ nav,.tools{gap:9px}#desk nav{margin:14px 0 18px}#msg:empty{display:none}#results
 .trackCard{border-bottom:1px solid #34485c;padding-top:16px;overflow-wrap:anywhere}
 .trackCard button{font-size:13px;padding:8px 10px}
 #mine .line{flex-wrap:wrap}#mine .line input{min-width:120px}
+#shareDialog{background:#12243a;color:#fff;width:min(420px,92vw);border:1px solid #587798;border-top:3px solid #ffbc69;padding:22px}
+#shareDialog::backdrop{background:#020a16c9}
+#sendGift{display:grid;gap:12px;margin-bottom:0}
+#sendGift nav{margin:0}#giftStatus,#shareError{color:#ffce86}
+#inbox{margin-bottom:20px}#inbox h2,#review h2,#shareDialog h2{margin-top:0}
+#reviewRows{max-height:68vh;overflow:auto}
 </style><canvas id="snow" aria-hidden="true"></canvas>
 <main><header><strong><i>▂▅▇▃</i> Волна</strong><button id="flakes"></button><span id="user">Радио сервера</span></header>
-<nav id="tabs" hidden><button class="active" id="commonTab">▥ Общая волна</button><button id="myTab">♫ Моя волна</button></nav>
+<nav id="tabs" hidden><button class="active" id="commonTab">▥ Общая волна</button><button id="myTab">♫ Моя волна</button><button id="reviewTab" hidden>Заявки игроков</button></nav>
+<div class="box" id="review" hidden>
+<h2>Заявки игроков</h2>
+<small>Прослушивание доступно для предложенных песен. Одобрение создаёт копию в общей медиатеке. Удаление затрагивает личную библиотеку игрока.</small>
+<nav><button id="pending">Заявки в общий эфир</button><button id="allPersonal">Все личные записи</button><button id="refreshReview">Обновить</button></nav>
+<audio id="audition" hidden controls></audio><p id="reviewNote" role="status"></p><div id="reviewRows"></div>
+</div>
 <div id="mine" hidden>
+<div class="box" id="inbox" hidden><h2>Песни от друзей</h2><small>После принятия копия займёт место в твоей библиотеке. Заявка действует 7 дней.</small><div id="incomingRows"></div></div>
+<p id="giftStatus" role="status"></p>
+<dialog id="shareDialog" aria-labelledby="shareTitle">
+<h2 id="shareTitle">Передать песню другу</h2>
+<b id="shareName"></b><small>После принятия у друга появится своя копия. Твоя запись останется на месте.</small>
+<form id="sendGift"><label for="friendName">Ник игрока</label><input id="friendName" required maxlength="64" autocomplete="off" placeholder="Например, Alex">
+<nav><button class="active" id="sendNow">Отправить заявку</button><button type="button" id="cancelGift">Отмена</button></nav>
+<small id="shareError" role="alert"></small></form>
+</dialog>
 <div id="intro" class="box">
 <h2>Личная радиостанция</h2>
 <p>Загрузи свою музыку и слушай её в карманном радио. В общий эфир песни попадут только по твоей заявке после одобрения оператора.</p>
@@ -87,10 +108,7 @@ nav,.tools{gap:9px}#desk nav{margin:14px 0 18px}#msg:empty{display:none}#results
 <h1 id="title">Настройся на волну</h1><div id="sub">Введи /volna в Minecraft и открой личную ссылку.</div><div id="time"></div></article>
 <p id="msg" role="status"></p>
 <div id="desk" hidden>
-<h2>Пульт оператора</h2><details id="review"><summary>Заявки и личные библиотеки</summary>
-<small>Прослушивание доступно для предложенных песен. Одобрение создаёт копию в общей медиатеке. Удаление затрагивает личную библиотеку игрока.</small>
-<nav><button id="pending">Ожидают решения</button><button id="allPersonal">Все записи</button></nav>
-<audio id="audition" hidden controls></audio><p id="reviewNote" role="status"></p><div id="reviewRows"></div></details>
+<h2>Пульт оператора</h2>
 <b id="mode"></b><button id="logs">Логи</button>
 <div id="diagnostics" hidden>
 <nav><button id="reloadLog">Обновить</button><button id="copyLog">Скопировать</button><button id="saveLog">Скачать TXT</button></nav>
@@ -166,7 +184,7 @@ if(location.hash){sessionStorage.volna=location.hash.slice(1);history.replaceSta
 let key=sessionStorage.volna, fm=false, ready=false, serial=0;
 async function api(path,body){
  const r=await fetch('/'+path,{method:body===undefined?'GET':'POST',headers:{'X-Session':key},body});
- const data=await r.json();if(r.status===401){key='';$('mine').hidden=true;$('tabs').hidden=true;$('common').hidden=false;clearPreview();$('desk').hidden=true;$('panel').hidden=true;$('title').textContent='Ссылка истекла';$('sub').textContent='Открой новую ссылку через /volna'}
+ const data=await r.json();if(r.status===401){key='';$('review').hidden=true;$('shareDialog').close();$('mine').hidden=true;$('tabs').hidden=true;$('common').hidden=false;clearPreview();$('desk').hidden=true;$('panel').hidden=true;$('title').textContent='Ссылка истекла';$('sub').textContent='Открой новую ссылку через /volna'}
  if(!r.ok)throw Error(data);return data
 }
 function showError(e){$('msg').textContent=e.message}
@@ -276,12 +294,47 @@ function myRow(t,extra){
  const [r,bar]=trackCard(t);
  if(extra){actionButton(bar,'+ В плейлист',()=>myAction('add',t.id));return r}
  actionButton(bar,'▶ Слушать',()=>myAction('play',t.id));
+ actionButton(bar,'Передать песню другу',()=>{
+  $('sendGift').reset();$('shareName').textContent=t.title;$('shareError').textContent='';
+  $('sendGift').dataset.track=t.id;$('shareDialog').showModal();$('friendName').focus()
+ });
  if(mine.list)actionButton(bar,'Убрать из списка',()=>myAction('exclude',t.id));
  if(t.status==='private')actionButton(bar,'Предложить в общую волну',()=>{
   if(confirm('Передать запись оператору для прослушивания и возможной публикации в общей медиатеке?'))myAction('offer',t.id)
  });
  actionButton(bar,'Удалить',()=>{if(confirm('Удалить «'+t.title+'» из личной библиотеки и всех списков?'))myAction('delete',t.id)});
  return r
+}
+$('cancelGift').onclick=()=>$('shareDialog').close();
+$('sendGift').onsubmit=async e=>{
+ e.preventDefault();const nick=$('friendName').value.trim();if(!nick)return;
+ $('sendNow').disabled=true;$('shareError').textContent='';
+ try{
+  await api('mine/share',$('sendGift').dataset.track+':'+nick);
+  $('shareDialog').close();$('giftStatus').textContent='Заявка отправлена игроку '+nick
+ }catch(err){$('shareError').textContent=err.message}
+ finally{$('sendNow').disabled=false}
+};
+let inboxKey='';
+function showInbox(rows){
+ const sig=JSON.stringify(rows);if(sig===inboxKey)return;inboxKey=sig;
+ $('inbox').hidden=!rows.length;
+ $('incomingRows').replaceChildren(...rows.map(g=>{
+  const [r,bar]=trackCard({...g,status:'gift'},g.name);
+  r.querySelector('small').textContent=clockTime(g.frames/48000)+' • '+(g.bytes/1048576).toFixed(1)+' МиБ • до '+new Date(g.expires).toLocaleDateString('ru');
+  for(const [cmd,label] of [['accept','Принять'],['decline','Отказаться']]){
+    const btn=actionButton(bar,label,async()=>{
+      btn.disabled=true;$('giftStatus').textContent=cmd==='accept'?'Копирую запись…':'Закрываю заявку…';
+      try{
+        await api('mine/'+cmd,g.id);
+        $('giftStatus').textContent=cmd==='accept'?'«'+g.title+'» добавлена в «Все песни»':'Заявка отклонена'
+      }catch(err){$('giftStatus').textContent=err.message}
+      finally{btn.disabled=false;await myAction('state')}
+    });
+    if(cmd==='accept')btn.className='active'
+  }
+  return r
+ }))
 }
 function myProgress(){
  if(!mine?.created||$('mine').hidden||myDrag)return;
@@ -290,7 +343,7 @@ function myProgress(){
 }
 setInterval(myProgress,250);
 function drawMine(m){
- mine=m;myStamp=performance.now();$('intro').hidden=m.created;$('personalDesk').hidden=!m.created;
+ showInbox(m.incoming||[]);mine=m;myStamp=performance.now();$('intro').hidden=m.created;$('personalDesk').hidden=!m.created;
  if(!m.created)return;
  const tracks=new Map(m.tracks.map(t=>[t.id,t])),now=tracks.get(m.selected);
  $('listening').textContent=m.personal?'♫ Моя волна':'▥ Общая волна';
@@ -321,6 +374,7 @@ async function myAction(cmd,arg=''){
  finally{pendingMine--}
 }
 function showMine(active){
+ $('review').hidden=true;$('reviewTab').classList.toggle('active',false);clearPreview();
  $('mine').hidden=!active;$('common').hidden=active;
  $('myTab').classList.toggle('active',active);$('commonTab').classList.toggle('active',!active);
  if(active){clearPreview();myAction('state')}
@@ -365,7 +419,7 @@ async function reviewAction(cmd,arg){
  }catch(e){$('reviewNote').textContent=e.message}
 }
 async function reviewList(all){
- allRecords=all;clearPreview();$('reviewRows').replaceChildren();
+ allRecords=all;$('pending').classList.toggle('active',!all);$('allPersonal').classList.toggle('active',all);clearPreview();$('reviewRows').replaceChildren();
  try{
   const data=await api('review/catalog','');let count=0;
   for(let u of data)for(let t of u.tracks){
@@ -380,7 +434,13 @@ async function reviewList(all){
   $('reviewNote').textContent='Записей • '+count
  }catch(e){$('reviewNote').textContent=e.message}
 }
-$('review').ontoggle=()=>{if($('review').open)reviewList(false);else clearPreview()};
+$('reviewTab').onclick=()=>{
+ if(!admin)return;
+ $('review').hidden=false;$('common').hidden=true;$('mine').hidden=true;
+ for(let id of ['commonTab','myTab','reviewTab'])$(id).classList.toggle('active',id==='reviewTab');
+ return reviewList(false)
+};
+$('refreshReview').onclick=()=>reviewList(allRecords);
 $('pending').onclick=()=>reviewList(false);$('allPersonal').onclick=()=>reviewList(true);
 
 async function refresh(){
@@ -388,6 +448,9 @@ async function refresh(){
  let s=await api('state'),n=s.now;
  $("library").textContent="Записей в медиатеке: "+s.librarySize+" • Поиск показывает только доступные треки.";
  if(admin!==s.admin||allowed!==s.requests)ready=false;
+ $('reviewTab').hidden=!s.admin;
+ if(!s.admin&&!$('review').hidden){showMine(false);$('reviewRows').replaceChildren()}
+ $('myTab').textContent='♫ Моя волна'+(s.incoming?' • '+s.incoming:'');
  $('tabs').hidden=false;if(!$('mine').hidden)myAction('state');admin=s.admin;if(!admin){$("report").value="";$("diagnostics").hidden=true;}allowed=s.requests;$('desk').hidden=!admin;
  $('conversion').textContent=s.conversion||'';if(libraryCount!==s.librarySize){libraryCount=s.librarySize;ready=false;}
  $('mode').textContent=s.mode;

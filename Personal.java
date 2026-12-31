@@ -20,8 +20,101 @@ final class Personal implements AutoCloseable {
     record Track(String id,String title,long bytes,long frames,String status){
         Track mark(String v){return new Track(id,title,bytes,frames,v);}
     }
+    record Gift(String id,UUID sender,String name,String track,String title,long bytes,long frames,long expires){}
+    volatile Map<UUID,String> online=Map.of();
+    final Set<UUID> copying=ConcurrentHashMap.newKeySet();
+    final Map<UUID,Long> cooldown=new ConcurrentHashMap<>();
+    void updateOnline(Map<UUID,String> names){
+        online=Map.copyOf(names);
+        names.forEach((id,name)->{
+            Library l=players.get(id);
+            if(l!=null)l.d.name=name;
+        });
+    }
+    Library recipient(String nick)throws IOException{
+        require(!nick.isBlank()&&nick.length()<=64,"Укажи ник игрока");
+        var names=online;
+        for(var e:names.entrySet())if(e.getValue().equalsIgnoreCase(nick))
+            return create(new Station.User(e.getKey(),e.getValue(),0));
+        Library match=null;
+        for(var l:players.values())if(!names.containsKey(l.id)&&l.d.name.equalsIgnoreCase(nick)){
+            require(match==null,"Ник неоднозначен. Попроси друга зайти в игру");
+            match=l;
+        }
+        require(match!=null,"Игрок не найден. Попроси друга зайти на сервер или создать «Мою волну»");
+        return match;
+    }
+    int incoming(UUID id){
+        var l=players.get(id);
+        if(l==null)return 0;
+        return l.inbox().size();
+    }
+    void share(Library from,String arg)throws IOException{
+        int split=arg.indexOf(':');
+        require(split>0,"Нужны песня и ник");
+        Track t;
+        synchronized(from){t=from.get(arg.substring(0,split));}
+        Library to=recipient(arg.substring(split+1).strip());
+        require(!to.id.equals(from.id),"Выбери другого игрока");
+        long now=System.currentTimeMillis();
+        to.inbox();
+        synchronized(to){
+            require(to.d.incoming.size()<30,"Входящие друга заполнены");
+            require(to.d.incoming.values().stream().noneMatch(g->g.sender.equals(from.id)&&g.track.equals(t.id)),"Заявка уже отправлена");
+            require(to.d.incoming.values().stream().filter(g->g.sender.equals(from.id)).count()<5,"Не более пяти ожидающих заявок одному другу");
+            synchronized(cooldown){
+                require(now>=cooldown.getOrDefault(from.id,0L),"Подожди несколько секунд перед следующей отправкой");
+                cooldown.put(from.id,now+3000);
+            }
+            String id=UUID.randomUUID().toString();
+            to.d.incoming.put(id,new Gift(id,from.id,from.d.name,t.id,t.title,t.bytes,t.frames,now+TimeUnit.DAYS.toMillis(7)));
+        }
+        to.save();
+    }
+    void respond(Library to,String key,boolean accept)throws IOException{
+        Gift g;
+        synchronized(to){
+            g=to.d.incoming.get(key);
+            require(g!=null,"Заявка уже закрыта");
+            if(!accept)to.d.incoming.remove(key);
+        }
+        if(!accept){to.save();return;}
+        require(copying.add(to.id),"Дождись завершения копирования");
+        Path tmp=null;
+        try{
+            var from=players.get(g.sender);
+            require(from!=null&&g.expires>System.currentTimeMillis(),"Заявка устарела");
+            synchronized(to){checkSpace(to,g);}
+            require(root.toFile().getUsableSpace()>g.bytes+256*MB,"Мало места на сервере");
+            synchronized(from){from.get(g.track);}
+            tmp=Files.createTempFile(to.dir,".gift-",".part");
+            try(var in=Files.newInputStream(from.file(g.track),NOFOLLOW_LINKS)){
+                Files.copy(in,tmp,StandardCopyOption.REPLACE_EXISTING);
+            }
+            require(Files.size(tmp)==g.bytes,"Запись изменилась");
+            String id=UUID.randomUUID().toString();
+            synchronized(from){from.get(g.track);}
+            synchronized(to){
+                require(to.d.incoming.get(key)==g,"Заявка уже закрыта");
+                checkSpace(to,g);
+                Files.move(tmp,to.file(id));
+                to.d.tracks.put(id,new Track(id,g.title,g.bytes,g.frames,"private"));
+                to.d.incoming.remove(key);
+            }
+            to.save();
+        }finally{
+            copying.remove(to.id);
+            if(tmp!=null)Files.deleteIfExists(tmp);
+        }
+    }
+    void checkSpace(Library l,Gift g){
+        require(l.used()+g.bytes<=quota&&l.d.tracks.size()<500,"Недостаточно места. Освободи место и прими заявку снова");
+    }
+
     static class Data{
-        String name="", selected="",list="";
+        volatile String name="";
+        String selected="",list="";
+        Map<String,Gift> incoming=new LinkedHashMap<>();
         boolean personal=false, paused=true,shuffle=false,repeat=false;
         int volume=80;
         long frame;
@@ -100,6 +193,22 @@ final class Personal implements AutoCloseable {
         }
         long used(){return d.tracks.values().stream().mapToLong(Track::bytes).sum();}
         Track get(String key){Track t=d.tracks.get(key);require(t!=null,"Песня не найдена");return t;}
+        List<Gift> inbox(){
+            List<Gift> pending;
+            synchronized(this){pending=new ArrayList<>(d.incoming.values());}
+            long now=System.currentTimeMillis();
+            for(var g:pending){
+                var source=players.get(g.sender);
+                boolean valid=false;
+                if(source!=null&&g.expires>now)synchronized(source){valid=source.d.tracks.containsKey(g.track);}
+                if(!valid)synchronized(this){d.incoming.remove(g.id,g);}
+            }
+            synchronized(this){return new ArrayList<>(d.incoming.values());}
+        }
+        Map<String,Object> snapshot(){
+            var m=view();m.put("incoming",inbox());return m;
+        }
+
         synchronized Map<String,Object> view(){
             Map<String,Object> m=new LinkedHashMap<>();
             m.put("created",true);m.put("used",used());m.put("quota",quota);m.put("limit",single);m.put("minutes",seconds/60);
@@ -276,14 +385,18 @@ final class Personal implements AutoCloseable {
             String cmd=path.substring(6);
             if(l!=null)synchronized(l){l.d.name=u.name();}
             if(cmd.equals("state")){
-                s.send(x,200,l==null?Map.of("created",false):l.view());return;
+                s.send(x,200,l==null?Map.of("created",false):l.snapshot());return;
             }
             if(cmd.equals("create")){l=create(u);l.command("mode","mine");l.save();}
             else{
                 require(l!=null,"Создайте свою волну");
-                l.command(cmd,value);l.save();
+                switch(cmd){
+                    case "share" -> share(l,value);
+                    case "accept","decline" -> respond(l,value,cmd.equals("accept"));
+                    default -> {l.command(cmd,value);l.save();}
+                }
             }
-            s.send(x,200,l.view());
+            s.send(x,200,l.snapshot());
         }catch(IllegalArgumentException ex){s.send(x,409,ex.getMessage());}
         catch(Exception|LinkageError ex){s.log("Личная библиотека "+u.uuid()+" • "+ex.getClass().getSimpleName());s.send(x,422,"Проверьте аудиофайл, лимит длительности и место на диске");}
     }
