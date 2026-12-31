@@ -41,7 +41,7 @@ final class Pocket implements Listener {
         m.setMaxStackSize(1);
         m.setDisplayName("§6§lКарманное радио");
         m.setLore(List.of("§7Волна • Частота "+plugin.station.frequency,on?"§a● Включено":"§8○ Выключено",
-            "§fПКМ §7• включить или выключить","§7Работает в инвентаре"));
+            "§fПКМ §7• включить или выключить","§7Shift + ПКМ • сменить волну","§7F • следующий личный трек"));
         item.setItemMeta(m);
     }
     int state(ItemStack stack){
@@ -60,6 +60,14 @@ final class Pocket implements Listener {
         for(Player p:Bukkit.getOnlinePlayers())if(hears(p))wanted.add(p.getUniqueId());
         audio.listeners(wanted);
     }
+    @EventHandler(ignoreCancelled=true)
+    public void swap(org.bukkit.event.player.PlayerSwapHandItemsEvent e){
+        var p=e.getPlayer();
+        if(state(p.getInventory().getItemInMainHand())<0)return;
+        var l=plugin.station.personal.players.get(p.getUniqueId());
+        if(l==null||!l.isPersonal())return;
+        e.setCancelled(true);l.next(1,false);
+    }
     @EventHandler(priority=EventPriority.HIGH)
     public void click(PlayerInteractEvent e){
         if(!e.getAction().name().startsWith("RIGHT_CLICK")||e.getHand()==null)return;
@@ -68,6 +76,12 @@ final class Pocket implements Listener {
         int prev=state(e.getItem());
         if(prev<0)return;
         e.setCancelled(true);
+        if(p.isSneaking()){
+            var l=plugin.station.personal.players.get(p.getUniqueId());
+            if(l==null)p.sendMessage("§eСначала создай «Мою волну» на сайте /volna");
+            else p.sendMessage(l.toggle()?"§bМоя волна":"§6Общая волна");
+            return;
+        }
         var copy=e.getItem().clone();
         set(copy,prev==0);
         p.getInventory().setItem(e.getHand(),copy);

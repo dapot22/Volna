@@ -1,8 +1,17 @@
-# Volna 2.0.1 • Волна
+# Volna 3.0.0 • Волна
 
-**[Download the plugin / Скачать плагин](https://github.com/dapot22/Volna/raw/refs/heads/main/dist/Volna-2.0.1.jar)** · [Русская инструкция](README.ru.md) · [Default configuration](resources/config.yml)
+**[Download Volna 3.0.0](https://github.com/dapot22/Volna/raw/refs/heads/main/dist/Volna-3.0.0.jar)** · [Changelog](CHANGELOG.md) · [All builds](dist/)
 
-**[Pocket radio and recipe](Pocket.md)** · Operators can use `/volna pocket [player]`. Right-click to toggle. Keep it in your inventory or offhand. Built against Plasmo Voice Paper 2.2.2.
+**3.0.0 — My Wave**
+
+- Players can upload MP3, WAV and Ogg Vorbis recordings without operator approval. Volna converts them to WAV and stores each player's library, playlists and playback position under their own UUID in `plugins/Volna/players/`.
+- Sneak and right-click to switch between personal and shared radio. Use the swap-hands key with the receiver in your main hand to skip a personal track. The site supports pause, seeking, volume, repeat and shuffle.
+- Players can submit songs for the shared library. Operators can preview, reject or approve submissions. Approval copies the track into the shared library. Stationary radios continue to play the shared station.
+- Defaults are 500 MiB of converted WAV files per player, 30 MiB per upload and 15 minutes per track. Adjust them in `config.yml`.
+
+[Personal radio](Personal.md) · [Pocket radio](Pocket.md) · [Русская инструкция](README.ru.md)
+
+**Shared station**. Operators can use /volna to seek, jump ±10 seconds, pause and change speed (0.5× to 2×, pitch follows speed). Stop ends the track and holds the queue. Resume after Stop starts the next track. Each track starts at 1×. Keep config.yml, replace the previous JAR and restart the server.
 
 Volna is a server-side radio add-on for Purpur 26.3. Players request tracks from a shared library in a browser and hear them near a Simple Voice Radio receiver in Minecraft. The web interface is in Russian.
 
@@ -50,6 +59,7 @@ Operators who are online can select multiple tracks under **Пакетный к�
 | Command | Access | Action |
 | --- | --- | --- |
 | `/volna` | Player | Issue a personal site link |
+| `/volna pocket [player]` | OP | Give a pocket radio |
 | `/volna status` | OP or console | Show web address and converter status |
 | `/volna scan` | OP or console | Rescan and retry failed conversions |
 | `/volna skip` | OP or console | Skip the current Volna track |
@@ -63,5 +73,5 @@ On Windows with JDK 25 on PATH, run `.\build.ps1` in PowerShell from the reposit
 
 SHA-256 of the published JAR
 ```
-2BE68B740C2A20F2E5AB17B06B7BA6CF90DED4A606A2107E7B939E1077A2FB7E
+235C42D3E25E2F3FFABCEBC234FACADD9CD9FAC3D41ADC6198B1968958BBCF48
 ```

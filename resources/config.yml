@@ -8,3 +8,8 @@ session-minutes: 30
 
 library-path: 'plugins/SimpleVoiceRadio/audio'
 scan-seconds: 30
+
+personal:
+  quota-mib: 500
+  upload-mib: 30
+  max-minutes: 15

@@ -23,6 +23,7 @@ public final class Volna extends JavaPlugin {
             int freq=c.getInt("frequency");
             if(freq<1 || freq>api.getMaxFrequency()) throw new IllegalArgumentException("Проверьте frequency");
             station=new Station(getDataFolder().toPath().resolve("audio"),freq,c.getInt("per-player"));
+            station.personal=new Personal(station,c.getInt("personal.quota-mib",500),c.getInt("personal.upload-mib",30),c.getInt("personal.max-minutes",15));
             station.wav=new Wav(getDataFolder().toPath().resolve("wav-cache"),station::log);
             try{station.installRadio();}catch(java.io.IOException e){station.log("Не удалось установить Volna FM: "+e.getClass().getSimpleName());getLogger().warning("Проверьте доступ к папке volna-radio");}
             String library=c.getString("library-path","plugins/SimpleVoiceRadio/audio").strip();
@@ -56,7 +57,7 @@ public final class Volna extends JavaPlugin {
             }
             getServer().getScheduler().runTaskTimer(this,()->{
                 try {
-                    station.drain(()->{if(station.current!=null && api.isPlayingAudio())api.stopAudio();});
+                    station.drain(()->{if(station.current!=null){if(api.isPlayingAudio())api.stopAudio();if(pocket!=null)pocket.audio.stop();}});
                     boolean busy=api.isPlayingAudio();
                     if(pocket!=null){
                         if(!busy&&station.current!=null)pocket.audio.stop();
@@ -65,8 +66,10 @@ public final class Volna extends JavaPlugin {
                         }
                     }
                     station.tick(busy,file->{
-                        if(!api.playAudio(file,freq,false))return false;
-                        if(pocket!=null)pocket.audio.start(file);
+                        var stream=new Transport(file);
+                        if(!api.playAudio(stream.url(true),freq,false))return false;
+                        station.transport=stream;
+                        if(pocket!=null)pocket.audio.start(stream.url(false));
                         return true;
                     });
                 } catch(Exception e){ station.log("Эфир: "+e.getClass().getSimpleName());getLogger().warning("Ошибка эфира "+e.getMessage()); }

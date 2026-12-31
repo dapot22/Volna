@@ -26,7 +26,8 @@ final class Station {
     Map<String,File> files=Map.of();
     volatile Order current;
     String notice="";
-    long started;
+    volatile Personal personal;
+    volatile Transport transport;
     HttpServer server;
     byte[] page;
     Station(Path root,int frequency,int limit)throws IOException{
@@ -61,7 +62,7 @@ final class Station {
         events.addLast(java.time.Instant.now().truncatedTo(java.time.temporal.ChronoUnit.SECONDS)+"  "+message);
     }
     synchronized String report(){
-        return "Volna 2.0.1 • Java "+Runtime.version().feature()+" • время UTC\n"+
+        return "Volna 3.0.0 • Java "+Runtime.version().feature()+" • время UTC\n"+
             "Частота "+frequency+" • готово "+tracks.size()+" • "+(wav==null?"":wav.status())+"\n"+
             inventory+"\nРежим: "+mode+" • заказов "+queue.size()+" • в подборке "+program.size()+
             " • остановлено: "+(hold?"да":"нет")+" • радио занято: "+(busyLast?"да":"нет")+"\n"+
@@ -86,6 +87,7 @@ final class Station {
         int fm=0;
         for(Path dir:dirs)try(var list=Files.walk(dir,10)){
             for(Path path:list.filter(p->!dir.relativize(p).toString().startsWith(".")).sorted().toList()){
+                if(personal!=null&&path.toAbsolutePath().normalize().startsWith(personal.root))continue;
                 String file=path.getFileName().toString();
                 if(!Files.isRegularFile(path,LinkOption.NOFOLLOW_LINKS)||!file.matches("(?i).+\\.(mp3|wav|ogg)"))continue;
                 if(!Files.isReadable(path)){unreadable++;continue;}
@@ -168,6 +170,10 @@ final class Station {
                 if(a.cmd.equals("play")){stop.run();current=null;hold=false;}
             }
             case "remove" -> queue.removeIf(o->o.song.id.equals(a.arg));
+            case "pause","unpause","speed","seek","jump" -> {
+                if(current==null||transport==null)return "Сейчас нет песни в эфире";
+                return transport.change(a.cmd,a.arg);
+            }
             case "skip" -> {stop.run();current=null;}
             case "stop" -> {hold=true;stop.run();current=null;}
             case "resume" -> hold=false;
@@ -232,6 +238,7 @@ final class Station {
     synchronized void tick(boolean busy,Predicate<File> play){
         if(busyLast!=busy){busyLast=busy;log(busy?"Радио сообщает о трансляции":"Радио освободилось");}
         if(busy)return;
+        transport=null;
         current=null;
         if(hold)return;
         Order next=queue.poll();
@@ -251,7 +258,7 @@ final class Station {
         notice="Не удалось запустить «"+next.song.title+"». Проверьте файл и приёмники.";
         File file=files.get(next.song.id);
         if(file!=null&&Files.isRegularFile(file.toPath(),LinkOption.NOFOLLOW_LINKS)&&play.test(file)){
-            started=System.currentTimeMillis();
+
             current=next;
             notice="";
             log("Simple Voice Radio принял запись • частота "+frequency);
@@ -268,7 +275,13 @@ final class Station {
         data.put("name",user.name);
         data.put("frequency",frequency);
         data.put("now",show(current));
-        data.put("seconds",(System.currentTimeMillis()-started)/1000);
+        Transport t=current==null?null:transport;
+        data.put("seconds",t==null?0:(long)t.position/48000);
+        data.put("duration",t==null?0:t.length/48000.0);
+        data.put("position",t==null?0:t.position/48000.0);
+        data.put("paused",t!=null&&t.settings.paused());
+        data.put("speed",t==null?1:t.settings.speed());
+        if(t!=null&&admins.contains(key))data.put("stream",t.id);
         data.put("queue",queue.stream().map(Station::show).toList());
         if(admins.contains(key)&&wav!=null)data.put("conversion",wav.status());
         data.put("notice",notice);
@@ -326,6 +339,7 @@ final class Station {
         if(server!=null)server.stop(0);
         if(wav!=null)wav.close();
         pool.shutdownNow();
+        if(personal!=null)personal.close();
     }
     void send(HttpExchange x,int status,Object data)throws IOException{
         boolean html=data==page;
@@ -334,7 +348,7 @@ final class Station {
         h.set("Content-Type",(html?"text/html":"application/json")+"; charset=utf-8");
         h.set("Cache-Control","no-store");
         h.set("Referrer-Policy","no-referrer");
-        h.set("Content-Security-Policy","default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'");
+        h.set("Content-Security-Policy","default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; media-src blob:; frame-ancestors 'none'; base-uri 'none'");
         x.sendResponseHeaders(status,bytes.length);
         x.getResponseBody().write(bytes);
     }
@@ -353,6 +367,7 @@ final class Station {
             }
             if(method.equals("GET")&&path.equals("/state")){send(x,200,state(u,key));return;}
             if(!method.equals("POST")){send(x,405,"Неверный запрос");return;}
+            if(personal!=null&&(path.startsWith("/mine/")||path.startsWith("/review/"))){personal.handle(x,path,u,key);return;}
             if(path.startsWith("/import/")){upload(x,key);return;}
 
             int max=path.equals("/admin/list")&&admins.contains(key)?65536:512;
@@ -373,3 +388,4 @@ final class Station {
         }
     }
 }
+

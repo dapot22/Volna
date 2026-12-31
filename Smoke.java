@@ -84,10 +84,3 @@ public class Smoke {
         }finally{s.close();client.close();}
     }
 }
-
-
-
-
-
-
-

@@ -30,23 +30,84 @@ nav,.tools{gap:9px}#desk nav{margin:14px 0 18px}#msg:empty{display:none}#results
 #snow{position:fixed;inset:0;pointer-events:none;width:100%;height:100%;z-index:4}
 #flakes{font:14px monospace;padding:7px 10px}
 @media(max-width:720px){main{padding:14px}header{gap:8px;flex-wrap:wrap}strong{font-size:21px}#user{font-size:12px}article{padding:16px 16px 155px}article>*:not(canvas){max-width:100%}article:after{background:linear-gradient(#0b172bfa 5%,#0b172bbf 44%,transparent 68%)}#scene{height:185px;top:auto}h1{margin-top:15px}#sub{font-size:14px}section>*{width:100%}#desk,aside,section>div{padding:14px}#desk nav button{flex:auto}#desk h2{margin-bottom:8px}#mode{font-size:12px}}
+
+#transport{padding:12px;background:#0b1a2a;border:1px solid #37526a;margin:12px 0}
+#transport input{width:100%;padding:0;accent-color:#ffc571;cursor:pointer;height:24px;margin:6px 0}
+#transport header,#transport footer{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:0}
+#transport select{color:#ffcb78;font:inherit;background:#182f44;padding:7px;border:1px solid #49667e}
+#elapsed{font-variant-numeric:tabular-nums;color:#ffcb78}
+#tabs{margin:0 0 18px}
+.box{background:linear-gradient(115deg,#203950,#102033);padding:20px;border:1px solid #42607c;border-top:3px solid #e28b44}
+#mine h2{overflow-wrap:anywhere;margin:16px 0}
+#mine nav,#review nav{margin:14px 0}
+#mine input[type=range]{accent-color:#ffc575;padding:0;box-shadow:none;vertical-align:middle}
+#myVolume{width:105px}#myTime{white-space:nowrap;font-variant-numeric:tabular-nums}
+#mine select{background:#102338;color:#ffca75;padding:9px;font:inherit;max-width:100%;border:1px solid #54718c}
+#myFiles,#usage,#audition{max-width:100%;width:100%;margin-top:12px;accent-color:#ffca75}
+#mine aside{padding-bottom:20px}#myError,#reviewNote,#myResult{color:#ffd39d;white-space:pre-wrap}
+.trackCard{border-bottom:1px solid #34485c;padding-top:16px;overflow-wrap:anywhere}
+.trackCard button{font-size:13px;padding:8px 10px}
+#mine .line{flex-wrap:wrap}#mine .line input{min-width:120px}
 </style><canvas id="snow" aria-hidden="true"></canvas>
 <main><header><strong><i>▂▅▇▃</i> Волна</strong><button id="flakes"></button><span id="user">Радио сервера</span></header>
+<nav id="tabs" hidden><button class="active" id="commonTab">▥ Общая волна</button><button id="myTab">♫ Моя волна</button></nav>
+<div id="mine" hidden>
+<div id="intro" class="box">
+<h2>Личная радиостанция</h2>
+<p>Загрузи свою музыку и слушай её в карманном радио. В общий эфир песни попадут только по твоей заявке после одобрения оператора.</p>
+<button class="active" id="createMine">Создать мою волну</button>
+</div>
+<div id="personalDesk" hidden>
+<div class="box">
+<div class="line"><em id="listening"></em><button id="switchWave"></button></div>
+<h2 id="myTitle"></h2>
+<div class="line"><input id="mySeek" aria-label="Перемотка личной песни" type="range" min="0" step="0.1"><output id="myTime"></output></div>
+<nav><button id="myPrev">◀ Пред.</button><button class="active" id="myPlay">▶ Играть</button><button id="myNext">След. ▶</button>
+<button id="myRandom">Случайно</button><button id="myRepeat">Повтор</button>
+<label>Громкость <input id="myVolume" type="range" min="0" max="100"></label></nav>
+<small id="myHint"></small>
+</div>
+<section>
+<div><h2>Мои песни</h2><nav><select aria-label="Личный плейлист" id="myLists"></select><button id="newList">+ Плейлист</button><button id="dropList">Удалить список</button></nav>
+<div id="myRows"></div>
+<details id="extras"><summary>Добавить из библиотеки</summary><div id="addRows"></div></details>
+</div>
+<aside><h2>Загрузить музыку</h2><small id="quota"></small><progress id="usage" max="100"></progress>
+<input id="myFiles" type="file" accept=".wav,.mp3,.ogg" multiple>
+<nav><button id="myUpload">Загрузить</button></nav>
+<small id="myResult" role="status"></small>
+<small>Без одобрения администрации. После конвертации сохраняется только WAV. Для прослушивания нужен включённый карманный приёмник и Plasmo Voice.</small>
+<small>Shift + ПКМ — переключить волну. F с радио в руке — следующая личная песня.</small></aside>
+</section>
+</div>
+<p role="status" id="myError"></p>
+</div>
+<div id="common">
 <article><canvas id="scene" aria-hidden="true"></canvas><div class="line"><b id="status">РАДИО СЕРВЕРА</b><span id="freq"></span></div>
 <h1 id="title">Настройся на волну</h1><div id="sub">Введи /volna в Minecraft и открой личную ссылку.</div><div id="time"></div></article>
 <p id="msg" role="status"></p>
 <div id="desk" hidden>
-<h2>Пульт оператора</h2><b id="mode"></b><button id="logs">Логи</button>
+<h2>Пульт оператора</h2><details id="review"><summary>Заявки и личные библиотеки</summary>
+<small>Прослушивание доступно для предложенных песен. Одобрение создаёт копию в общей медиатеке. Удаление затрагивает личную библиотеку игрока.</small>
+<nav><button id="pending">Ожидают решения</button><button id="allPersonal">Все записи</button></nav>
+<audio id="audition" hidden controls></audio><p id="reviewNote" role="status"></p><div id="reviewRows"></div></details>
+<b id="mode"></b><button id="logs">Логи</button>
 <div id="diagnostics" hidden>
 <nav><button id="reloadLog">Обновить</button><button id="copyLog">Скопировать</button><button id="saveLog">Скачать TXT</button></nav>
 <textarea readonly id="report" aria-label="Диагностика радио" style="width:100%;height:230px;color:#d4edea;background:#081726;padding:12px;box-sizing:border-box"></textarea>
 <small role="status" id="logNote"></small>
 </div>
+<section id="transport" hidden>
+<header><b>Управление эфиром</b><output id="elapsed"></output></header>
+<input type="range" min="0" step="0.1" id="seek" aria-label="Позиция в песне">
+<footer><div><button id="back">−10 с</button> <button id="pause">Пауза</button> <button id="forward">+10 с</button></div>
+<label>Скорость <select id="speed"><option value="0.5">0,5×</option><option value="0.75">0,75×</option><option value="1" selected>1×</option><option value="1.25">1,25×</option><option value="1.5">1,5×</option><option value="1.75">1,75×</option><option value="2">2×</option></select></label></footer>
+</section>
 <nav><button data-c="skip">Пропустить</button><button id="hold"></button><button id="allow"></button><button data-c="clear">Очистить очередь</button></nav>
 <details open><summary>Фоновая музыка</summary>
 <small>Сначала звучат заказы. Подборка начнётся, когда очередь опустеет.</small>
 <nav><button data-c="fm">▶ Эфир Volna FM</button><button data-c="mix">Всё с Volna FM</button><button data-c="winter">❄ Новогодний микс</button><button data-c="off">Только заказы</button></nav>
-<nav><button data-c="holiday">▶ Моя музыка по кругу</button></nav>
+<nav><button data-c="holiday">▶ Общая медиатека по кругу</button></nav>
 <small id="preview"></small></details><details open><summary>Пакетный конвертер WAV</summary>
 <small>Выбери MP3, OGG Vorbis или WAV. До 100 МиБ на запись. Не закрывай вкладку до окончания передачи. Конвертация продолжится на сервере.</small>
 <input id="batch" type="file" multiple accept=".wav,.mp3,.ogg" style="margin-top:12px">
@@ -56,7 +117,7 @@ nav,.tools{gap:9px}#desk nav{margin:14px 0 18px}#msg:empty{display:none}#results
 <details><summary>Свой плейлист</summary><small>Добавляй треки кнопкой «+ В список». Черновик хранится в этой вкладке.</small><ol id="draft"></ol><nav><button id="start">Запустить по порядку</button><button id="reset">Сбросить список</button></nav></details></div>
 <section hidden id="panel"><div><h2>Заказать трек</h2><p id="library"></p><nav><button id="fm">Volna FM</button><button id="local" class="active">Медиатека</button></nav>
 <form id="find"><input type="search" aria-label="Поиск" id="query" placeholder="Трек или исполнитель" maxlength="100"><button>Найти</button></form>
-<div id="results"></div></div><aside><div class="line"><h2>Очередь</h2><em id="count"></em></div><div id="queue"></div></aside></section></main>
+<div id="results"></div></div><aside><div class="line"><h2>Очередь</h2><em id="count"></em></div><div id="queue"></div></aside></section></div></main>
 <script>
 const $=id=>document.getElementById(id);
 function paint(){
@@ -105,7 +166,7 @@ if(location.hash){sessionStorage.volna=location.hash.slice(1);history.replaceSta
 let key=sessionStorage.volna, fm=false, ready=false, serial=0;
 async function api(path,body){
  const r=await fetch('/'+path,{method:body===undefined?'GET':'POST',headers:{'X-Session':key},body});
- const data=await r.json();if(r.status===401){key='';$('desk').hidden=true;$('panel').hidden=true;$('title').textContent='Ссылка истекла';$('sub').textContent='Открой новую ссылку через /volna'}
+ const data=await r.json();if(r.status===401){key='';$('mine').hidden=true;$('tabs').hidden=true;$('common').hidden=false;clearPreview();$('desk').hidden=true;$('panel').hidden=true;$('title').textContent='Ссылка истекла';$('sub').textContent='Открой новую ссылку через /volna'}
  if(!r.ok)throw Error(data);return data
 }
 function showError(e){$('msg').textContent=e.message}
@@ -184,25 +245,169 @@ async function find(){
 }
 $('find').onsubmit=e=>{e.preventDefault();find()};
 for(let tab of ['fm','local'])$(tab).onclick=()=>{fm=tab==='fm';$('fm').classList.toggle('active',fm);$('local').classList.toggle('active',!fm);find()};
+let air, dragId='', stamp=0;
+function clockTime(sec){sec=Math.floor(sec);return Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0')}
+function adjust(cmd,value='',id=air?.stream){if(id)control(cmd,id+':'+value)}
+$('pause').onclick=()=>adjust(air.paused?'unpause':'pause');
+$('back').onclick=()=>adjust('jump',-10);
+$('forward').onclick=()=>adjust('jump',10);
+$('speed').onchange=e=>adjust('speed',e.target.value);
+$('seek').oninput=e=>{dragId=dragId||air.stream;$('elapsed').textContent=clockTime(e.target.value)+' / '+clockTime(air.duration)};
+$('seek').onchange=e=>{adjust('seek',e.target.value,dragId||air.stream);dragId=''};
+$('seek').onpointercancel=()=>{dragId=''};
+function progress(){
+ if(!air?.now||!air.duration)return;
+ const pos=Math.min(air.duration,air.position+(air.paused?0:(performance.now()-stamp)*air.speed/1000));
+ $('time').textContent=clockTime(pos)+' / '+clockTime(air.duration);
+ if(!dragId&&admin){$('seek').value=pos;$('elapsed').textContent=$('time').textContent}
+}
+setInterval(progress,250);
+let mine=null,mySeq=0,myDrag='',mySignature='',myStamp=0,allRecords=false,previewUrl='';
+function actionButton(nav,title,fn){
+ const b=element('button',title);b.onclick=fn;nav.append(b);return b
+}
+const labels={private:'Личная',pending:'На рассмотрении',approved:'Одобрена',rejected:'Отклонена'};
+function trackCard(track,owner){
+ const r=element('div','');r.className='trackCard';
+ r.append(element('b',(owner?owner+' • ':'')+track.title),element('small',clockTime(track.frames/48000)+' • '+labels[track.status]));
+ const bar=element('nav','');r.append(bar);return [r,bar]
+}
+function myRow(t,extra){
+ const [r,bar]=trackCard(t);
+ if(extra){actionButton(bar,'+ В плейлист',()=>myAction('add',t.id));return r}
+ actionButton(bar,'▶ Слушать',()=>myAction('play',t.id));
+ if(mine.list)actionButton(bar,'Убрать из списка',()=>myAction('exclude',t.id));
+ if(t.status==='private')actionButton(bar,'Предложить в общую волну',()=>{
+  if(confirm('Передать запись оператору для прослушивания и возможной публикации в общей медиатеке?'))myAction('offer',t.id)
+ });
+ actionButton(bar,'Удалить',()=>{if(confirm('Удалить «'+t.title+'» из личной библиотеки и всех списков?'))myAction('delete',t.id)});
+ return r
+}
+function myProgress(){
+ if(!mine?.created||$('mine').hidden||myDrag)return;
+ const pos=Math.min(+$('mySeek').max,mine.position+(mine.connected&&mine.personal&&!mine.paused?(performance.now()-myStamp)/1000:0));
+ $('mySeek').value=pos;$('myTime').textContent=clockTime(pos)+' / '+clockTime(+$('mySeek').max)
+}
+setInterval(myProgress,250);
+function drawMine(m){
+ mine=m;myStamp=performance.now();$('intro').hidden=m.created;$('personalDesk').hidden=!m.created;
+ if(!m.created)return;
+ const tracks=new Map(m.tracks.map(t=>[t.id,t])),now=tracks.get(m.selected);
+ $('listening').textContent=m.personal?'♫ Моя волна':'▥ Общая волна';
+ $('switchWave').textContent=m.personal?'Вернуться на общую':'Включить личную';
+ $('myTitle').textContent=now?.title||'Выбери песню';
+ $('myHint').textContent=m.error||(!m.connected?'Включи карманное радио и подключись к Plasmo Voice.':!m.personal?'Сейчас в приёмнике общая волна.':m.paused?'На паузе':'Личный эфир в Minecraft');
+ $('myPlay').textContent=m.paused||!m.personal?'▶ Играть':'Ⅱ Пауза';
+ if(document.activeElement!==$('myVolume'))$('myVolume').value=m.volume;
+ $('myRandom').classList.toggle('active',m.shuffle);$('myRepeat').classList.toggle('active',m.repeat);
+ $('mySeek').disabled=!now;if(!myDrag)$('mySeek').max=now?now.frames/48000:0;myProgress();
+ const sig=JSON.stringify([m.tracks,m.lists,m.list,m.items]);
+ if(mySignature===sig)return;mySignature=sig;
+ $('quota').textContent=(m.used/1048576).toFixed(1)+' из '+m.quota/1048576+' МиБ • до '+m.limit/1048576+' МиБ и '+m.minutes+' мин на файл';
+ $('usage').value=m.used*100/m.quota;
+ $('myLists').replaceChildren(new Option('Все песни',''),...m.lists.map(l=>new Option(l,l)));$('myLists').value=m.list;
+ $('dropList').hidden=$('extras').hidden=!m.list;
+ $('myRows').replaceChildren(...m.items.map(id=>myRow(tracks.get(id),false)));
+ if(!m.items.length)$('myRows').append(element('small',m.list?'Добавь песни из библиотеки.':'Здесь появятся твои записи.'));
+ $('addRows').replaceChildren(...m.tracks.filter(t=>!m.items.includes(t.id)).map(t=>myRow(t,true)))
+}
+let pendingMine=0;
+async function myAction(cmd,arg=''){
+ if(cmd==='state'&&pendingMine)return;
+ let seq=++mySeq;pendingMine++;
+ if(cmd!=='state')$('myError').textContent='';
+ try{let m=await api('mine/'+cmd,arg);if(seq===mySeq)drawMine(m)}
+ catch(e){$('myError').textContent=e.message}
+ finally{pendingMine--}
+}
+function showMine(active){
+ $('mine').hidden=!active;$('common').hidden=active;
+ $('myTab').classList.toggle('active',active);$('commonTab').classList.toggle('active',!active);
+ if(active){clearPreview();myAction('state')}
+}
+$('commonTab').onclick=()=>showMine(false);$('myTab').onclick=()=>showMine(true);
+$('createMine').onclick=()=>myAction('create');
+$('switchWave').onclick=()=>myAction('mode',mine.personal?'common':'mine');
+$('myPlay').onclick=()=>myAction(mine.paused||!mine.personal?'resume':'pause');
+for(let [id,cmd] of Object.entries({myPrev:'prev',myNext:'next',myRandom:'shuffle',myRepeat:'repeat'}))$(id).onclick=()=>myAction(cmd);
+$('myVolume').onchange=e=>myAction('volume',e.target.value);
+$('mySeek').oninput=e=>{myDrag=myDrag||mine.stream;$('myTime').textContent=clockTime(e.target.value)+' / '+clockTime(e.target.max)};
+$('mySeek').onchange=e=>{myAction('seek',(myDrag||mine.stream)+':'+e.target.value);myDrag=''};
+$('mySeek').onpointercancel=()=>{myDrag=''};
+$('myLists').onchange=e=>myAction('list',e.target.value);
+$('newList').onclick=()=>{const name=prompt('Название плейлиста');if(name?.trim())myAction('newlist',name.trim())};
+$('dropList').onclick=()=>{if(confirm('Удалить плейлист? Сами записи останутся.'))myAction('droplist')};
+$('myUpload').onclick=async()=>{
+ const files=Array.from($('myFiles').files);if(!files.length){$('myResult').textContent='Выбери файлы';return}
+ $('myUpload').disabled=true;let failures=[],done=0;
+ try{for(const f of files){
+  $('myResult').textContent='Подготовка • '+f.name;
+  try{
+   if(f.size>mine.limit)throw Error('Превышен размер файла');
+   await api('mine/upload/'+encodeURIComponent(f.name),f);done++;
+  }catch(e){failures.push(f.name+' • '+e.message)}
+  await myAction('state')
+ }}finally{$('myUpload').disabled=false;$('myFiles').value='';$('myResult').textContent=['Добавлено '+done+' из '+files.length,...failures].join('\n')}
+};
+function clearPreview(){
+ const a=$('audition');a.pause();a.removeAttribute('src');a.hidden=true;
+ if(previewUrl)URL.revokeObjectURL(previewUrl);previewUrl=''
+}
+async function reviewAction(cmd,arg){
+ try{
+  clearPreview();
+  if(cmd==='preview'){
+   const r=await fetch('/review/preview',{method:'POST',headers:{'X-Session':key},body:arg});
+   if(!r.ok)throw Error(await r.json());
+   previewUrl=URL.createObjectURL(await r.blob());const a=$('audition');a.src=previewUrl;a.hidden=false;await a.play();return
+  }
+  await api('review/'+cmd,arg);await reviewList(allRecords)
+ }catch(e){$('reviewNote').textContent=e.message}
+}
+async function reviewList(all){
+ allRecords=all;clearPreview();$('reviewRows').replaceChildren();
+ try{
+  const data=await api('review/catalog','');let count=0;
+  for(let u of data)for(let t of u.tracks){
+   if(!all&&t.status!=='pending')continue;
+   const [r,bar]=trackCard(t,u.name),arg=u.owner+'/'+t.id;
+   if(t.status==='pending'){
+    for(let [cmd,title] of [['preview','Прослушать'],['approve','Одобрить'],['reject','Отклонить']])actionButton(bar,title,()=>reviewAction(cmd,arg))
+   }
+   actionButton(bar,'Удалить у игрока',()=>{if(confirm('Удалить запись у '+u.name+'?'))reviewAction('delete',arg)});
+   $('reviewRows').append(r);count++
+  }
+  $('reviewNote').textContent='Записей • '+count
+ }catch(e){$('reviewNote').textContent=e.message}
+}
+$('review').ontoggle=()=>{if($('review').open)reviewList(false);else clearPreview()};
+$('pending').onclick=()=>reviewList(false);$('allPersonal').onclick=()=>reviewList(true);
+
 async function refresh(){
  if(!key)return;
  let s=await api('state'),n=s.now;
  $("library").textContent="Записей в медиатеке: "+s.librarySize+" • Поиск показывает только доступные треки.";
  if(admin!==s.admin||allowed!==s.requests)ready=false;
- admin=s.admin;if(!admin){$("report").value="";$("diagnostics").hidden=true;}allowed=s.requests;$('desk').hidden=!admin;
+ $('tabs').hidden=false;if(!$('mine').hidden)myAction('state');admin=s.admin;if(!admin){$("report").value="";$("diagnostics").hidden=true;}allowed=s.requests;$('desk').hidden=!admin;
  $('conversion').textContent=s.conversion||'';if(libraryCount!==s.librarySize){libraryCount=s.librarySize;ready=false;}
  $('mode').textContent=s.mode;
  $('hold').textContent=s.hold?'Продолжить':'Стоп';$('hold').onclick=()=>control(s.hold?'resume':'stop');
  $('allow').textContent=allowed?'Закрыть заказы':'Открыть заказы';$('allow').onclick=()=>control(allowed?'close':'open');
  $('preview').textContent=s.upcoming?.length?'Далее в подборке • '+s.upcoming.map(t=>t.title).join(' → '):'';
  $('panel').hidden=false;$('user').textContent=s.name;$('freq').textContent='ЧАСТОТА '+s.frequency;
- $('status').textContent=n?'● В ЭФИРЕ':'○ ПАУЗА';$('title').textContent=n?n.song.title:s.hold?'Эфир остановлен':'Эфир свободен';
+ $('status').textContent=n?(s.paused?'Ⅱ ПАУЗА':'● В ЭФИРЕ'):'○ ПАУЗА';$('title').textContent=n?n.song.title:s.hold?'Эфир остановлен':'Эфир свободен';
  $('sub').textContent=n?n.song.artist+' • Заказал '+n.by:s.notice||'Выбери трек и включи приёмник в Minecraft.';
  $('time').textContent=n?Math.floor(s.seconds/60)+':'+String(s.seconds%60).padStart(2,'0'):'';
+ air=s;stamp=performance.now();
+ $('transport').hidden=!(s.admin&&n&&s.duration&&s.stream);
+ if(!s.stream)dragId='';
+ if(!dragId)$('seek').max=s.duration;
+ $('pause').textContent=s.paused?'Продолжить':'Пауза';
+ $('speed').value=String(s.speed);
+ progress();
  $('count').textContent=s.queue.length;$('queue').replaceChildren(...s.queue.map((o,i)=>row(o.song,o.by,i)));
  if(!s.queue.length)$('queue').append(element('small','Пока нет заказов'));
  if(!ready){ready=true;await find()}
 }
 async function poll(){try{await refresh()}catch(e){showError(e)}if(key)setTimeout(poll,3000)}poll()
 </script></html>
-

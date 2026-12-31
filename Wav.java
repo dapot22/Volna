@@ -40,13 +40,15 @@ final class Wav implements AutoCloseable {
     }
     Path tempDir;
     static File convert(File f)throws Exception{return convert(f,null);}
-    static File convert(File f,Path temp)throws Exception{
+    static File convert(File f,Path temp)throws Exception{return convert(f,temp,512L*1024*1024);}
+    static File convert(File f,Path temp,long maxBytes)throws Exception{
         String name=f.getName().toLowerCase(java.util.Locale.ROOT);
         boolean mp=name.endsWith(".mp3"),og=name.endsWith(".ogg");
         try(AudioInputStream input=mp?new MpegAudioFileReader().getAudioInputStream(f):
                 og?new VorbisAudioFileReader().getAudioInputStream(f):AudioSystem.getAudioInputStream(f)){
             AudioFormat fmt=input.getFormat();
-            if(fmt.matches(TARGET)&&!mp&&!og)return f;
+            if(maxBytes<512L*1024*1024&&(!Float.isFinite(fmt.getSampleRate())||fmt.getSampleRate()<8000||fmt.getSampleRate()>192000||fmt.getChannels()<1||fmt.getChannels()>8))throw new IOException("Format");
+            if(fmt.matches(TARGET)&&!mp&&!og&&maxBytes==512L*1024*1024)return f;
             AudioFormat raw=new AudioFormat(fmt.getSampleRate(),16,fmt.getChannels(),true,false);
             try(AudioInputStream pcm=mp?new MpegFormatConversionProvider().getAudioInputStream(raw,input):
                     og?vorbis(f,raw):AudioSystem.getAudioInputStream(raw,input);
@@ -65,9 +67,9 @@ final class Wav implements AutoCloseable {
                     try(AudioInputStream bounded=new AudioInputStream(new FilterInputStream(converted){
                         long bytes;
                         public int read(byte[] b,int off,int len)throws IOException{
-                            if(Thread.currentThread().isInterrupted()||bytes>512L*1024*1024)throw new IOException("WAV limit");
+                            if(Thread.currentThread().isInterrupted()||bytes>maxBytes)throw new IOException("WAV limit");
                             if(bytes/1048576!=(bytes+len)/1048576&&out.getUsableSpace()<128L*1024*1024)throw new IOException("space");
-                            int n=super.read(b,off,len);if(n>0)bytes+=n;return n;
+                            int n=super.read(b,off,len);if(n>0&&(bytes+=n)>maxBytes)throw new IOException("WAV limit");return n;
                         }
                     },TARGET,AudioSystem.NOT_SPECIFIED)){
                         if(AudioSystem.write(bounded,AudioFileFormat.Type.WAVE,out)<=44)throw new IOException("Empty audio");

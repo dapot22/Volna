@@ -43,7 +43,7 @@ class PocketTest{
                 var f=PocketAudio.class.getDeclaredField(name);f.setAccessible(true);f.set(audio,name.equals("voice")?pv:line);
             }
             UUID id=UUID.randomUUID();
-            audio.start(new File(args[0]));
+            audio.start(new Transport(new File(args[0])).url(true));
             Thread.sleep(150);assert count.get()==0;
             audio.listeners(Set.of(id));Thread.sleep(350);
             assert count.get()>2:station.report();
