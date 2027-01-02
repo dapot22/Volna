@@ -1,5 +1,14 @@
 # История изменений / Changelog
 
+## 3.2.0 — Сезоны и праздники / Seasonal themes
+
+- Восемь тем с пиксельными пейзажами. По умолчанию сервер выбирает сезон или праздник по своей дате.
+- Только OP в игре может изменить общий режим в меню «Оформление». Выбор хранится в `plugins/Volna/audio/.theme`. Панель получает обновление при следующем запросе состояния.
+- В эфире появились радиоволны, ноты и декоративный эквалайзер, в личном плеере — вращающаяся пластинка. Игрок может отключить анимации у себя.
+- Обновление с 3.1.0 — остановите сервер, замените JAR и запустите сервер. Сохраните папку Volna и обновите открытую страницу.
+
+Eight seasonal and holiday themes follow the server calendar. Online operators can override the shared theme. Playback animations follow play and pause, with a per-browser toggle. Stop the server, replace the previous JAR, keep the data folder, restart and reload the page.
+
 ## 3.1.0 — Передача песен и заявки игроков
 
 [Скачать / Download Volna 3.1.0](https://github.com/dapot22/Volna/raw/refs/heads/main/dist/Volna-3.1.0.jar)

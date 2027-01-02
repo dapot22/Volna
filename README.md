@@ -1,6 +1,45 @@
-# Volna 3.1.0 • Волна
+<div align="center">
 
-**[Download Volna 3.1.0](https://github.com/dapot22/Volna/raw/refs/heads/main/dist/Volna-3.1.0.jar)** · [Changelog](CHANGELOG.md) · [All builds](dist/)
+# ▂▅▇▃　VOLNA　·　Волна
+
+**Minecraft Radio　 /　 Purpur 26.3　 /　 Java 25**
+
+Request a song for everyone near a radio, or take your own playlist on the road. Control playback in your browser and listen in Minecraft.
+
+**[↓ Download Volna 3.2.0](https://github.com/dapot22/Volna/raw/refs/heads/main/dist/Volna-3.2.0.jar)**　 ·　 [Install](#install)　 ·　 [Changelog](CHANGELOG.md)　 ·　 [Русский](README.ru.md)
+
+</div>
+
+![Live station, search and request queue](docs/newyear.png)
+
+**First listen.** Run /volna in Minecraft and open your personal link. Select «Заказать» beside a track and walk up to a receiver. For private listening, open [My Wave](Personal.md) and equip a [pocket radio](Pocket.md).
+
+## 3.2.0　·　Seasons and celebrations
+
+**One theme for the whole server.** Run /volna while online as an OP and select «Оформление». Pick a theme or leave «Автоматически» enabled. Your choice survives restarts.
+
+<img align="right" width="42%" src="docs/op.png" alt="OP · Оформление">
+
+New Year runs from December 20 through January 8 and Halloween from October 25 through November 1. February 14 and March 8 each have a theme. The four seasons cover all remaining dates, using the server clock.
+
+The antenna sends out waves on air and a record spins in the personal player. Both stop on pause. The equalizer is decorative. Use «Анимации» to turn off effects in your browser.
+
+<br clear="both">
+
+### Summer and Halloween
+
+| Summer broadcast | Halloween |
+| --- | --- |
+| ![Summer](docs/summer.png) | ![Halloween](docs/halloween.png) |
+
+### My Wave
+
+![Personal player](docs/mine.png)
+
+_Screenshots of the Russian web interface with sample names and tracks._
+
+<details>
+<summary>Features from 3.0 and 3.1</summary>
 
 **3.1.0 — Song sharing and player submissions**
 
@@ -19,7 +58,9 @@
 
 **Shared station**. Operators can use /volna to seek, jump ±10 seconds, pause and change speed (0.5× to 2×, pitch follows speed). Stop ends the track and holds the queue. Resume after Stop starts the next track. Each track starts at 1×. Keep config.yml, replace the previous JAR and restart the server.
 
-Volna is a server-side radio add-on for Purpur 26.3. Players request tracks from a shared library in a browser and hear them near a Simple Voice Radio receiver in Minecraft. The web interface is in Russian.
+</details>
+
+<a id="install"></a>
 
 ## Requirements
 

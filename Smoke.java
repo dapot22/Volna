@@ -42,6 +42,8 @@ public class Smoke {
             s.tick(false,f->true);assert s.current.song().id().equals("2");
             s.tick(false,f->true);assert s.current==null;
             call("/admin/skip","",403);
+            call("/admin/theme","summer",403);
+            assert !call("/state",null,200).contains("themeMode");
             call("/logs",null,403);
             var shared=Files.createTempDirectory(Path.of("."),"shared");
             s.shared=shared;
@@ -58,6 +60,13 @@ public class Smoke {
             var ticks=java.util.concurrent.Executors.newSingleThreadScheduledExecutor();
             ticks.scheduleAtFixedRate(()->s.drain(()->{}),0,20,java.util.concurrent.TimeUnit.MILLISECONDS);
             try{
+                call("/admin/theme","invalid",400);
+                call("/admin/theme","summer",200);
+                assert call("/state",null,200).contains("\"theme\":\"summer\"");
+                var restarted=new Station(root,3,2);
+                try{assert restarted.theme.equals("summer");}finally{restarted.close();}
+                call("/admin/theme","auto",200);
+                assert Station.seasonal(java.time.LocalDate.of(2027,10,31)).equals("halloween");
                 call("/admin/list","987654",409);
                 String report=call("/logs",null,200);
                 assert report.contains("найдено 0")&&!report.contains(key);
@@ -78,7 +87,7 @@ public class Smoke {
                 s.tick(false,f->true);assert s.current.song().id().startsWith("fm-");
             }finally{ticks.shutdownNow();ticks.awaitTermination(1,java.util.concurrent.TimeUnit.SECONDS);}
             s.operator=who->false;
-            s.drain(()->{});call("/logs",null,403);call("/admin/play","1",403);
+            s.drain(()->{});call("/logs",null,403);call("/admin/play","1",403);call("/admin/theme","love",403);
             s.login(id,"Player",1);call("/state",null,401);
             System.out.println("PASS");
         }finally{s.close();client.close();}

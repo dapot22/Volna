@@ -23,9 +23,9 @@ foreach($name in $urls.Keys){
 }
 javac -encoding UTF-8 --release 25 -cp "lib/*" -d classes2 Personal.java Transport.java Pocket.java PocketAudio.java Station.java Volna.java Endpoint.java Wav.java
 if($LASTEXITCODE){throw 'Compile error'}
-jar cf Volna-3.1.0.jar -C classes2 . -C resources .
+jar cf Volna-3.2.0.jar -C classes2 . -C resources .
 if($LASTEXITCODE){throw 'JAR error'}
-javac -encoding UTF-8 -cp "Volna-3.1.0.jar;lib/gson.jar" -d tests Smoke.java
+javac -encoding UTF-8 -cp "Volna-3.2.0.jar;lib/gson.jar" -d tests Smoke.java
 if($LASTEXITCODE){throw 'Test compile error'}
-java -ea -cp "Volna-3.1.0.jar;lib/gson.jar;tests" volna.Smoke
+java -ea -cp "Volna-3.2.0.jar;lib/gson.jar;tests" volna.Smoke
 if($LASTEXITCODE){throw 'Test error'}

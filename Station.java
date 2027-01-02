@@ -30,8 +30,34 @@ final class Station {
     volatile Transport transport;
     HttpServer server;
     byte[] page;
+    static final Set<String> themes=Set.of("auto","winter","spring","summer","autumn","newyear","love","march","halloween");
+    volatile String theme="auto";
+    static String seasonal(java.time.LocalDate date){
+        int m=date.getMonthValue(),d=m*100+date.getDayOfMonth();
+        if(d>=1220||d<=108)return "newyear";
+        if(d==214)return "love";
+        if(d==308)return "march";
+        if(d>=1025&&d<=1101)return "halloween";
+        return List.of("winter","spring","summer","autumn").get(m%12/3);
+    }
+    synchronized void saveTheme(HttpExchange x,String key,String value)throws IOException{
+        User u=sessions.get(key);
+        if(u==null||u.expires<=System.currentTimeMillis()||!admins.contains(key)){send(x,403,"Только OP в игре");return;}
+        if(!themes.contains(value)){send(x,400,"Неизвестная тема");return;}
+        try{
+            Path tmp=Files.writeString(root.resolve(".theme.tmp"),value);
+            Files.move(tmp,root.resolve(".theme"),StandardCopyOption.REPLACE_EXISTING);
+            theme=value;
+        }catch(IOException e){send(x,500,"Не удалось сохранить тему");return;}
+        send(x,200,"OK");
+    }
     Station(Path root,int frequency,int limit)throws IOException{
         this.root=Files.createDirectories(root);
+        Path setting=root.resolve(".theme");
+        if(Files.isRegularFile(setting)){
+            String saved=Files.readString(setting).strip();
+            if(themes.contains(saved))theme=saved;
+        }
         this.frequency=frequency;
         this.limit=Math.max(1,limit);
 
@@ -62,7 +88,7 @@ final class Station {
         events.addLast(java.time.Instant.now().truncatedTo(java.time.temporal.ChronoUnit.SECONDS)+"  "+message);
     }
     synchronized String report(){
-        return "Volna 3.1.0 • Java "+Runtime.version().feature()+" • время UTC\n"+
+        return "Volna 3.2.0 • Java "+Runtime.version().feature()+" • время UTC\n"+
             "Частота "+frequency+" • готово "+tracks.size()+" • "+(wav==null?"":wav.status())+"\n"+
             inventory+"\nРежим: "+mode+" • заказов "+queue.size()+" • в подборке "+program.size()+
             " • остановлено: "+(hold?"да":"нет")+" • радио занято: "+(busyLast?"да":"нет")+"\n"+
@@ -267,6 +293,8 @@ final class Station {
     synchronized Object state(User user,String key){
         Map<String,Object> data=new HashMap<>();
         data.put("admin",admins.contains(key));
+        data.put("theme",theme.equals("auto")?seasonal(java.time.LocalDate.now()):theme);
+        if(admins.contains(key))data.put("themeMode",theme);
         data.put("mode",mode);
         data.put("hold",hold);
         data.put("requests",requests);
@@ -375,6 +403,7 @@ final class Station {
             byte[] raw=x.getRequestBody().readNBytes(max+1);
             if(raw.length>max){send(x,413,"Слишком длинный запрос");return;}
             String q=new String(raw,UTF_8).strip();
+            if(path.equals("/admin/theme")){saveTheme(x,key,q);return;}
             if(path.startsWith("/admin/")){control(x,key,path.substring(7),q);return;}
             switch(path){
                 case "/order" -> {
